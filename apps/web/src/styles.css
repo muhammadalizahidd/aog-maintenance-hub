@@ -7,7 +7,8 @@
   --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Gilda Display', 'Figtree Variable', Georgia, serif;
   --color-*: initial;
-  --color-white: #ffffff;
+  --color-white: #ffffff; /* always white: text and lines on dark frames */
+  --color-surface: #ffffff;
   --color-bg: #f4f6f2;
   --color-ink: #13201a;
   --color-muted: #55625b;
@@ -16,9 +17,16 @@
   --color-primary: #1b4d3b;
   --color-primary-dark: #10352a;
   --color-primary-tint: #e4ede6;
+  --color-on-primary: #ffffff;
+  /* Dark in every theme: bars, page bands and what dims the page behind a panel. */
+  --color-frame: #10352a;
+  --color-tip: #13201a;
+  --color-danger: #a3202c;
+  --color-face: #f1e2bf; --color-face-1: #10352a; --color-face-2: #1b4d3b; --color-face-3: #2c5f4c;
   /* Champagne. Gold on dark surfaces, gold-ink for small icons on white. Never a status. */
   --color-gold: #dcc08a;
   --color-gold-ink: #94743a;
+  --color-on-gold: #10352a;
   --color-red: #a3202c;      --color-red-tint: #fcebea;      --color-red-mark: #cb3a45;
   --color-amber: #96480a;    --color-amber-tint: #fdeedb;    --color-amber-mark: #df8a2b;
   --color-green: #1a6b40;    --color-green-tint: #e0f2e6;    --color-green-mark: #2a9a5e;
@@ -31,9 +39,57 @@
   --radius-md: 9px;
   --radius-lg: 14px;
   --radius-xl: 24px;
-  --shadow-sheet: 0 1px 2px rgb(16 53 42 / 0.06), 0 12px 30px -16px rgb(16 53 42 / 0.3);
-  --shadow-float: 0 2px 6px rgb(16 53 42 / 0.1), 0 24px 56px -16px rgb(16 53 42 / 0.42);
+  --shadow-sheet: 0 1px 2px rgb(var(--shade) / 0.06), 0 12px 30px -16px rgb(var(--shade) / 0.3);
+  --shadow-float: 0 2px 6px rgb(var(--shade) / 0.1), 0 24px 56px -16px rgb(var(--shade) / 0.42);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The parts of a theme that are gradients. */
+:root {
+  --shade: 16 53 42;
+  --lacquer: radial-gradient(90% 70% at 88% 0%, rgb(58 128 99 / 0.5), transparent 70%), linear-gradient(165deg, #164235 0%, #0e3026 48%, #0a251d 100%);
+  --lacquer-bar: linear-gradient(180deg, #1a4a3a, #123a2d);
+  --band: radial-gradient(70% 120% at 78% 30%, #f8efd9, transparent 70%), linear-gradient(120deg, #ead9b4, #d8bd85);
+  --plinth: radial-gradient(75% 65% at 50% 42%, #ffffff, #dfe8e0);
+  --press: linear-gradient(180deg, #23604a, #174434); --press-hover: linear-gradient(180deg, #1b4d3b, #10352a);
+  --gilt: linear-gradient(180deg, #ecd9ae, #d6b87d); --gilt-hover: linear-gradient(180deg, #f4e7c8, #e0c690);
+}
+/* Other themes. Screen only, so printed packs look the same whatever the person has chosen. */
+@media screen {
+  :root[data-theme^='navy'] {
+    --shade: 16 28 44;
+    --color-frame: #101c2c; --color-tip: #182430; --color-danger: #ac3826; --color-gold: #d9b67f; --color-on-gold: #101c2c;
+    --color-face: #f0ece4; --color-face-1: #101c2c; --color-face-2: #2a3b51; --color-face-3: #3d5673;
+    --lacquer: radial-gradient(90% 70% at 88% 0%, rgb(74 95 123 / 0.5), transparent 70%), linear-gradient(165deg, #1b2a3e 0%, #101c2c 48%, #0b1522 100%);
+    --lacquer-bar: linear-gradient(180deg, #1b2a3e, #101c2c);
+    --plinth: radial-gradient(75% 65% at 50% 42%, #ffffff, #dde3ea);
+    --press: linear-gradient(180deg, #22364f, #101c2c); --press-hover: linear-gradient(180deg, #1b2a3e, #0b1522);
+    --gilt: linear-gradient(180deg, #e6cb9d, #d2ab6f); --gilt-hover: linear-gradient(180deg, #f0dcb8, #dcba84);
+  }
+  :root[data-theme='navy'] {
+    --color-bg: #f8f5ef; --color-ink: #182430; --color-muted: #566270; --color-line: #e6e1d7; --color-control: #858c94;
+    --color-primary: #22364f; --color-primary-dark: #101c2c; --color-primary-tint: #e8edf3; --color-gold-ink: #855d25;
+    --color-red: #ac3826;   --color-red-tint: #f9e6e1;   --color-red-mark: #c24a35;
+    --color-amber: #8a540a; --color-amber-tint: #fbefd6; --color-amber-mark: #d9962e;
+    --color-green: #20704f; --color-green-tint: #e4f2ea; --color-green-mark: #13936a;
+    --color-neutral: #52606f; --color-neutral-tint: #efece5;
+  }
+  :root[data-theme='navy-dark'] {
+    color-scheme: dark; --shade: 0 0 0;
+    --color-bg: #0b131e; --color-surface: #121e2d; --color-ink: #efebe3; --color-muted: #9aa8b8; --color-line: #26364b; --color-control: #6c829c;
+    --color-primary: #cda364; --color-primary-dark: #e2be86; --color-primary-tint: #1f3046; --color-on-primary: #101c2c; --color-gold-ink: #cda364;
+    --color-frame: #080e17; --color-tip: #34465a; --color-face-1: #22364f; --color-face-2: #34465a; --color-face-3: #3d5673;
+    --color-red: #ee8d7b;   --color-red-tint: #3a2127;   --color-red-mark: #e67a66;
+    --color-amber: #e6b058; --color-amber-tint: #382d1a; --color-amber-mark: #e0a548;
+    --color-green: #64c296; --color-green-tint: #16322c; --color-green-mark: #2fae82;
+    --color-neutral: #b4c0cd; --color-neutral-tint: #1c2b3e;
+    --lacquer: radial-gradient(90% 70% at 88% 0%, rgb(60 82 110 / 0.42), transparent 70%), linear-gradient(165deg, #142030 0%, #0c1521 48%, #080e17 100%);
+    --lacquer-bar: linear-gradient(180deg, #1b2a3e, #172537);
+    --band: linear-gradient(120deg, #172537, #101c2c);
+    --press: linear-gradient(180deg, #d9b67f, #c79a57); --press-hover: linear-gradient(180deg, #e6cb9d, #d2ab6f);
+  }
+  /* The arrow in a drop-down list is a picture, so it cannot follow the text colour. */
+  :root[data-theme='navy-dark'] select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa8b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 }
 
 @layer base {
@@ -48,7 +104,7 @@
   h1, h2 { font-family: var(--font-display); font-weight: 400; font-synthesis: none; }
   h1 { letter-spacing: -0.012em; }
   p { text-wrap: pretty; }
-  ::selection { background: var(--color-primary); color: #fff; }
+  ::selection { background: var(--color-primary); color: var(--color-on-primary); }
   :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   .on-dark :focus-visible { outline-color: #fff; }
   a { color: inherit; }
@@ -56,36 +112,38 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-line bg-white px-4 text-sm font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:border-control hover:bg-bg active:bg-neutral-tint disabled:opacity-55; }
-  /* Deep green lacquer with a soft light: the frame, page bands and table headings. */
-  .lacquer { background-color: #10352a; background-image: radial-gradient(90% 70% at 88% 0%, rgb(58 128 99 / 0.5), transparent 70%), linear-gradient(165deg, #164235 0%, #0e3026 48%, #0a251d 100%); }
-  .lacquer-bar { background-color: #143d30; background-image: linear-gradient(var(--color-gold), var(--color-gold)), linear-gradient(180deg, #1a4a3a, #123a2d); background-size: 100% 1px, 100% 100%; background-position: 0 100%, 0 0; background-repeat: no-repeat; }
+  .btn { @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 text-sm font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:border-control hover:bg-bg active:bg-neutral-tint disabled:opacity-55; }
+  /* Deep lacquer with a soft light: the frame, page bands and table headings. */
+  .lacquer { background-color: var(--color-frame); background-image: var(--lacquer); }
+  .lacquer-bar { background-color: var(--color-frame); background-image: linear-gradient(var(--color-gold), var(--color-gold)), var(--lacquer-bar); background-size: 100% 1px, 100% 100%; background-position: 0 100%, 0 0; background-repeat: no-repeat; }
   /* Champagne: one large band on the front page. */
-  .champagne { background-color: #e3cd9f; background-image: radial-gradient(70% 120% at 78% 30%, #f8efd9, transparent 70%), linear-gradient(120deg, #ead9b4, #d8bd85); }
-  .btn-primary { @apply border-primary-dark text-white; background: linear-gradient(180deg, #23604a, #174434); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(16 53 42 / 0.25); }
-  .btn-primary:hover { @apply border-primary-dark; background: linear-gradient(180deg, #1b4d3b, #10352a); }
-  .btn-primary:active { background: #10352a; }
-  .btn-invert { @apply border-gold text-primary-dark; background: linear-gradient(180deg, #ecd9ae, #d6b87d); }
-  .btn-invert:hover { border-color: #f1e2bf; background: linear-gradient(180deg, #f4e7c8, #e0c690); }
-  .btn-invert:active { background: #d6b87d; }
+  .champagne { background-image: var(--band); }
+  /* A light stand for a cut-out picture, light in every theme. */
+  .plinth { background-image: var(--plinth); }
+  .btn-primary { @apply border-primary-dark text-on-primary; background: var(--press); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(var(--shade) / 0.25); }
+  .btn-primary:hover { @apply border-primary-dark; background: var(--press-hover); }
+  .btn-primary:active { background: var(--color-primary-dark); }
+  .btn-invert { @apply border-gold text-on-gold; background: var(--gilt); }
+  .btn-invert:hover { border-color: #f1e2bf; background: var(--gilt-hover); }
+  .btn-invert:active { background: var(--color-gold); }
   .btn-ghost { @apply border-white/40 bg-transparent text-white hover:border-white hover:bg-white/10 active:bg-white/15; }
-  .btn-danger { @apply border-red bg-red text-white hover:border-red hover:bg-red; }
+  .btn-danger { @apply border-danger bg-danger text-white hover:border-danger hover:bg-danger; }
   .btn-quiet { @apply border-transparent bg-transparent text-primary hover:border-transparent hover:bg-primary-tint; }
   .btn-icon { @apply w-10 border-transparent bg-transparent px-0 text-muted hover:border-transparent hover:bg-neutral-tint hover:text-ink; }
   .btn-lg { @apply h-13 gap-2.5 rounded-[12px] px-6 text-[15px]; }
-  .input { @apply h-10 w-full min-w-0 rounded-md border border-control bg-white px-3 text-base text-ink transition-colors duration-150 placeholder:text-muted hover:border-muted focus:border-primary focus:outline-1 focus:outline-primary focus:outline-offset-0 disabled:bg-neutral-tint; }
+  .input { @apply h-10 w-full min-w-0 rounded-md border border-control bg-surface px-3 text-base text-ink transition-colors duration-150 placeholder:text-muted hover:border-muted focus:border-primary focus:outline-1 focus:outline-primary focus:outline-offset-0 disabled:bg-neutral-tint; }
   select.input { appearance: none; padding-right: 32px; text-overflow: ellipsis; background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355625b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   textarea.input { @apply h-auto py-2; }
   .input[aria-invalid='true'] { @apply border-red; }
   td .btn-icon { height: 36px; }
-  .panel { @apply rounded-lg border border-line bg-white shadow-sheet; }
+  .panel { @apply rounded-lg border border-line bg-surface shadow-sheet; }
   .link { @apply font-medium text-primary-dark underline decoration-control/70 underline-offset-3 hover:decoration-primary-dark; }
   .ref { font-variant-numeric: tabular-nums; }
   td .ref { @apply whitespace-nowrap; }
   .scroll { @apply min-h-0 overflow-auto; scrollbar-width: thin; scrollbar-color: var(--color-control) transparent; }
   .label { @apply text-xs font-medium text-muted; }
   /* A ruled form, like the header block of a maintenance record. */
-  .record { @apply grid overflow-hidden rounded-md border border-control/60 bg-white; }
+  .record { @apply grid overflow-hidden rounded-md border border-control/60 bg-surface; }
   .record > * { @apply -mr-px -mb-px border-r border-b border-control/40 px-3.5 py-2.5; }
   .record dd { @apply font-medium; }
   .serif { font-family: var(--font-display); font-weight: 400; font-synthesis: none; font-variant-numeric: lining-nums; }

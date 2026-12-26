@@ -95,6 +95,10 @@ Good to know:
 
 Open the site address in the phone's browser. To keep it as an app, choose **Add to Home Screen** in the browser's share or options menu. It needs a connection: nothing is saved or signed offline.
 
+## Change the colours
+
+The palette button in the top bar offers three themes: Racing green, Navy and gold, and a dark Navy and gold. On a phone it is at the bottom of the menu. Each browser remembers its own choice.
+
 ## Test it
 
 ```bash

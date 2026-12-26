@@ -4,6 +4,7 @@ import { useLocation } from 'react-router';
 import { EXAMPLE_REVISION, TASK_STATUS, type TaskStatus } from '@mp/shared';
 import { Logo } from '../components/Logo.tsx';
 import { SignInDialog } from '../components/SignInDialog.tsx';
+import { ThemeMenu } from '../components/ThemeMenu.tsx';
 import { Badge, FlagBadge, Status } from '../components/ui.tsx';
 
 const LINKS = [['#revision', 'Revision check'], ['#job', 'One job'], ['#assistant', 'The assistant']];
@@ -15,10 +16,11 @@ export function SignIn() {
   const { pathname, search } = useLocation(), deep = pathname !== '/', [open, setOpen] = useState(deep), signIn = () => setOpen(true);
   return (
     <>
-      <header className="on-dark sticky top-0 z-40 bg-primary-dark text-white">
+      <header className="on-dark sticky top-0 z-40 bg-frame text-white">
         <div className={`${wide} flex h-[68px] items-center gap-3 md:gap-8`}><a href="#top" className="shrink-0 rounded-md"><Logo /></a>
           <nav aria-label="On this page" className="ml-auto flex gap-7 text-[15px] font-medium max-lg:hidden">{LINKS.map(([h, l]) => <a key={h} href={h} className="rounded underline-offset-4 hover:underline">{l}</a>)}</nav>
-          <button type="button" className="btn btn-invert h-10 px-4 text-base max-lg:ml-auto max-md:px-3 max-md:text-sm" onClick={signIn}><LogIn size={16} aria-hidden />Sign in</button></div>
+          <ThemeMenu className="btn btn-icon text-white! hover:bg-white/10! max-lg:ml-auto lg:-mr-5 max-sm:hidden" />
+          <button type="button" className="btn btn-invert h-10 px-4 text-base max-sm:ml-auto max-md:px-3 max-md:text-sm" onClick={signIn}><LogIn size={16} aria-hidden />Sign in</button></div>
       </header>
       <main id="top">
         <section className="on-dark relative overflow-hidden lacquer text-white">
@@ -33,7 +35,7 @@ export function SignIn() {
         </section>
         <Revision />
         <Job />
-        <section id="assistant" className="border-t border-line bg-white py-20 md:py-28">
+        <section id="assistant" className="border-t border-line bg-surface py-20 md:py-28">
           <div className={wide}>
             <h2 className="display max-w-[14ch] text-[clamp(38px,5vw,68px)]">The assistant drafts. People decide.</h2>
             <div className="mt-12 grid gap-x-16 gap-y-10 md:grid-cols-2">{([['It does this', ['Finds missing details in a work pack', 'Quotes approved procedures, with the document, revision and section', 'Explains what changed in a revision and which tasks it affects', 'Drafts shift handovers and review summaries for people to edit'], true], ['It never does this', ['Sign a task', 'Release a work pack', 'Close a work pack', 'Decide whether an aircraft is fit to fly'], false]] as const).map(([t, list, ok]) => (
@@ -41,7 +43,7 @@ export function SignIn() {
             <p className="mt-6 text-[15px] text-muted">The assistant works from fixed rules and text search across your approved documents. It is not a language model.</p>
           </div>
         </section>
-        <section className="relative overflow-hidden champagne py-20 text-ink md:py-28">
+        <section className="relative overflow-hidden champagne py-20 md:py-28">
           <img src="/parts/propeller.webp" width="1800" height="1457" alt="" loading="lazy" className="pointer-events-none absolute top-1/2 right-[-6%] h-[128%] w-auto max-w-none -translate-y-1/2 max-lg:hidden" />
           <div className={`${wide} relative`}><h2 className="display max-w-[13ch] text-[clamp(38px,5vw,68px)]">See what needs you today</h2><p className="mt-5 max-w-[44ch] text-[17px] leading-7">Choose your name and go straight to your dashboard.</p><button type="button" className="btn btn-primary btn-lg mt-8" onClick={signIn}>Open the system<ArrowRight size={18} aria-hidden /></button></div>
         </section>
@@ -72,7 +74,7 @@ function Revision() {
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-5"><h2 className="display max-w-[15ch] text-[clamp(38px,5vw,68px)]">One procedure changes. Three tasks need another look.</h2><p className="max-w-[40ch] text-[17px] leading-7 text-muted">Publish the revision and see which work relies on the changed section. The pack stays open until a person has dealt with each task.</p></div>
         <div className="mt-12 grid overflow-hidden rounded-xl lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
           <div className="flex flex-col on-dark justify-center lacquer p-5 md:p-10">
-            <article className="bg-white p-5 text-ink shadow-float md:p-7" aria-label="Example procedure">
+            <article className="bg-surface p-5 text-ink shadow-float md:p-7" aria-label="Example procedure">
               <dl className="grid grid-cols-2 border-t border-l border-control/50">
                 <div className={`${cell} col-span-2`}><dt className="label">Document</dt><dd className="serif text-[24px] leading-8">Merrow 180 landing gear</dd></div>
                 <div className={cell}><dt className="label">Number and section</dt><dd className="ref font-medium">{EXAMPLE_REVISION.document}, <span className="whitespace-nowrap">{EXAMPLE_REVISION.section}</span></dd></div>
@@ -82,14 +84,14 @@ function Revision() {
             </article>
             <div className="mt-6 flex flex-wrap items-center gap-3">{live ? <button key="again" className="btn btn-ghost btn-lg" onClick={() => { setLive(false); setDone([]); }}><RotateCcw size={17} aria-hidden />Start again</button> : <button key="publish" className="btn btn-invert btn-lg" onClick={() => setLive(true)}><FileUp size={18} aria-hidden />Publish revision {EXAMPLE_REVISION.revision}</button>}<p className="text-[15px] text-white/90">{live ? 'Two edits to the wording, marked above.' : 'An example. Nothing is saved.'}</p></div>
           </div>
-          <div className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-[radial-gradient(75%_65%_at_50%_42%,#ffffff,#dfe8e0)]" aria-hidden="true">
+          <div className="relative flex min-h-[560px] items-center justify-center overflow-hidden plinth" aria-hidden="true">
             <div className="relative aspect-[5/6] h-[540px] sm:translate-x-6 max-sm:h-[440px]"><img src="/gear/base.webp" alt="" loading="lazy" className="absolute inset-0 size-full" />
               {TASKS.map((t, i) => <img key={t.key} src={`/gear/${t.key}.webp`} alt="" loading="lazy" className="absolute inset-0 size-full transition-opacity duration-500 ease-out" style={{ opacity: live && !done.includes(t.key) ? 1 : 0, transitionDelay: open && !done.length ? `${i * 160}ms` : '0ms' }} />)}
-              <svg viewBox="0 0 100 120" className={`absolute inset-0 size-full overflow-visible stroke-primary-dark transition-opacity duration-500 max-sm:hidden lg:max-xl:hidden ${live ? '' : 'opacity-0'}`} fill="none" strokeWidth=".35"><path d="M19 34.8 29 20M80 65.5 60 80M79 108 63 98" /></svg>
-              {TASKS.map((t, i) => { const on = live && !done.includes(t.key); return <span key={t.key} className={`absolute ${t.line} flex items-center gap-2 rounded-md px-3 py-1.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,color,opacity] duration-500 ease-out max-sm:hidden lg:max-xl:hidden ${on ? 'bg-white text-amber shadow-sheet' : live ? 'bg-white text-green shadow-sheet' : 'bg-white text-ink opacity-0'}`} style={{ transitionDelay: on && !done.length ? `${i * 160}ms` : '0ms' }}>{on ? <TriangleAlert size={14} /> : <Check size={15} />}{t.at}</span>; })}
+              <svg viewBox="0 0 100 120" className={`absolute inset-0 size-full overflow-visible stroke-frame transition-opacity duration-500 max-sm:hidden lg:max-xl:hidden ${live ? '' : 'opacity-0'}`} fill="none" strokeWidth=".35"><path d="M19 34.8 29 20M80 65.5 60 80M79 108 63 98" /></svg>
+              {TASKS.map((t, i) => { const on = live && !done.includes(t.key); return <span key={t.key} className={`absolute ${t.line} flex items-center gap-2 rounded-md px-3 py-1.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,color,opacity] duration-500 ease-out max-sm:hidden lg:max-xl:hidden ${on ? 'bg-surface text-amber shadow-sheet' : live ? 'bg-surface text-green shadow-sheet' : 'bg-surface text-ink opacity-0'}`} style={{ transitionDelay: on && !done.length ? `${i * 160}ms` : '0ms' }}>{on ? <TriangleAlert size={14} /> : <Check size={15} />}{t.at}</span>; })}
             </div>
           </div>
-          <div className="border-line bg-white max-lg:border-x max-lg:border-b lg:col-span-2 lg:rounded-b-xl lg:border">
+          <div className="border-line bg-surface max-lg:border-x max-lg:border-b lg:col-span-2 lg:rounded-b-xl lg:border">
             <ul>{TASKS.map((t) => { const flag = live && !done.includes(t.key); return <li key={t.key} className="flex min-h-[68px] flex-wrap items-center sm:flex-nowrap gap-x-4 gap-y-2 border-b border-line px-5 py-3 md:px-10"><span className="min-w-0 flex-1 basis-64 text-[17px] leading-6 font-medium">{t.title}</span>{flag && <FlagBadge />}{live && !flag && <Badge tone="green">Resolved</Badge>}<Status of={TASK_STATUS} value={t.status} /><span className="flex w-36 shrink-0 sm:justify-end">{flag && <button className="btn" onClick={() => setDone([...done, t.key])} aria-label={`Record outcome for ${t.title}`}>Record outcome</button>}</span></li>; })}</ul>
             <p role="status" className={`flex items-center gap-3 px-5 py-5 text-[17px] font-medium md:px-10 ${open ? 'text-amber' : live ? 'text-green' : 'text-muted'}`}>{open ? <><Lock size={19} aria-hidden />WP-1042 cannot close. {left} {left === 1 ? 'task needs' : 'tasks need'} review.</> : live ? <><CircleCheck size={19} aria-hidden />Every task is resolved. The revision no longer holds WP-1042 open.</> : <>Work pack WP-1042 has three tasks that use this section.</>}</p>
           </div>
@@ -108,12 +110,12 @@ const STEPS = [
 function Job() {
   const [at, setAt] = useState(0);
   return (
-    <section id="job" className="border-t border-line bg-white py-20 md:py-28">
+    <section id="job" className="border-t border-line bg-surface py-20 md:py-28">
       <div className={wide}>
         <h2 className="display max-w-[13ch] text-[clamp(38px,5vw,68px)]">Follow one job, start to finish</h2>
         <div className="mt-12 grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)]">
           <ol className="border-b border-line">{STEPS.map((s, i) => <li key={s.key} className="border-t border-line"><button aria-expanded={i === at} onClick={() => setAt(i)} className={`w-full py-4 text-left serif text-[30px] leading-9 transition-colors duration-150 ${i === at ? 'text-primary' : 'text-muted hover:text-ink'}`}>{s.title}</button>{i === at && <p className="fade-in -mt-1 pb-5 text-[15px] leading-6">{s.text}</p>}</li>)}</ol>
-          <div className="overflow-hidden rounded-lg border border-line shadow-float md:hidden max-md:mx-auto max-md:w-[min(300px,100%)] max-md:rounded-[26px] max-md:border-[6px] max-md:border-primary-dark"><img key={at} src={`/screens/phone-${STEPS[at]!.key}.webp`} width="780" height="1400" loading="lazy" alt={`On a phone: ${STEPS[at]!.phone}`} className="fade-in block h-auto w-full" /></div>
+          <div className="overflow-hidden rounded-lg border border-line shadow-float md:hidden max-md:mx-auto max-md:w-[min(300px,100%)] max-md:rounded-[26px] max-md:border-[6px] max-md:border-frame"><img key={at} src={`/screens/phone-${STEPS[at]!.key}.webp`} width="780" height="1400" loading="lazy" alt={`On a phone: ${STEPS[at]!.phone}`} className="fade-in block h-auto w-full" /></div>
           <div className="overflow-hidden rounded-lg border border-line shadow-float max-md:hidden"><img key={at} src={`/screens/${STEPS[at]!.key}.webp`} width="1920" height="1080" loading="lazy" alt={STEPS[at]!.alt} className="fade-in block h-auto w-full" /></div>
         </div>
       </div>

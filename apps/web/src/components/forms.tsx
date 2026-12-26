@@ -130,7 +130,7 @@ function FormsPicker({ value, onChange }: { value: string[] | null; onChange: (v
   return (
     <div className="flex flex-wrap gap-1.5">
       <Chips options={[...S.FORMS]} value={value ?? []} onChange={(v) => onChange(v.length ? v : null)} />
-      <button type="button" aria-pressed={value?.length === 0} onClick={() => onChange(value?.length === 0 ? null : [])} className={`h-9 rounded-md border px-3.5 text-sm pointer-coarse:h-11 phone:h-11 ${value?.length === 0 ? 'border-primary bg-primary text-white' : 'border-control bg-white hover:bg-bg'}`}>No form needed</button>
+      <button type="button" aria-pressed={value?.length === 0} onClick={() => onChange(value?.length === 0 ? null : [])} className={`h-9 rounded-md border px-3.5 text-sm pointer-coarse:h-11 phone:h-11 ${value?.length === 0 ? 'border-primary bg-primary text-on-primary' : 'border-control bg-surface hover:bg-bg'}`}>No form needed</button>
     </div>
   );
 }

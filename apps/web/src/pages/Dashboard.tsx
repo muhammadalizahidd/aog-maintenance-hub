@@ -34,10 +34,10 @@ export function DashboardPage() {
   if (phone) return (
     <div className="flex flex-col gap-3.5 px-4 pt-3.5 pb-24">
       {header}
-      <section aria-label="Next for you" className="on-dark -mx-4 -mt-3.5 bg-primary-dark px-4 pt-2 pb-4 text-white">
+      <section aria-label="Next for you" className="on-dark -mx-4 -mt-3.5 bg-frame px-4 pt-2 pb-4 text-white">
         <h2 className="text-[24px] leading-8">{next?.length ? 'Next for you' : next ? 'Nothing is waiting for you' : 'Checking what needs you…'}</h2>
         <p className="text-sm text-white/80">{user && `${user.name}, ${ROLES[user.role].toLowerCase()}`}{o && `, ${fmtDate(o.today)}`}</p>
-        {!!next?.length && <ul className="mt-3 overflow-hidden rounded-lg bg-white text-ink">{next.map((n) => <li key={n.href + n.label} className="border-b border-line last:border-0"><Link to={n.href} className="flex min-h-14 items-center gap-3 px-4 py-2.5 active:bg-primary-tint"><span className="min-w-0 flex-1"><span className="block font-medium">{n.label}</span><span className="block text-sm text-muted">{n.context}</span></span><ArrowRight size={17} className="shrink-0 text-primary" aria-hidden /></Link></li>)}</ul>}
+        {!!next?.length && <ul className="mt-3 overflow-hidden rounded-lg bg-surface text-ink">{next.map((n) => <li key={n.href + n.label} className="border-b border-line last:border-0"><Link to={n.href} className="flex min-h-14 items-center gap-3 px-4 py-2.5 active:bg-primary-tint"><span className="min-w-0 flex-1"><span className="block font-medium">{n.label}</span><span className="block text-sm text-muted">{n.context}</span></span><ArrowRight size={17} className="shrink-0 text-primary" aria-hidden /></Link></li>)}</ul>}
       </section>
       {figures}
       {!o ? <Loading /> : <>
@@ -124,7 +124,7 @@ function Forecast({ o }: { o: Overview }) {
             <span className="h-7 truncate border-t border-control pt-1.5 text-center text-xs text-muted">{b.label}</span>
             <span className="sr-only">: {b.count - b.planned} not planned</span>
           </Link>
-          {at === i && <span role="presentation" className={`pointer-events-none absolute top-0 z-10 rounded-md bg-ink px-3 py-2 text-xs whitespace-nowrap text-white shadow-float ${i > 5 ? 'right-0' : 'left-0'}`}><span className="block">{b.full}</span>{b.planned} in a work pack, {b.count - b.planned} not planned</span>}
+          {at === i && <span role="presentation" className={`pointer-events-none absolute top-0 z-10 rounded-md bg-tip px-3 py-2 text-xs whitespace-nowrap text-white shadow-float ${i > 5 ? 'right-0' : 'left-0'}`}><span className="block">{b.full}</span>{b.planned} in a work pack, {b.count - b.planned} not planned</span>}
         </li>))}</ul>
     </div>
   );

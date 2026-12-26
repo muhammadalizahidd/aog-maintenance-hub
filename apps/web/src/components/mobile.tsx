@@ -31,8 +31,8 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
   return (
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-primary-dark/45" />
-        <Dialog.Content aria-describedby={undefined} className="rise-in fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-xl bg-white shadow-float outline-none" style={{ translate: `0 ${y}px`, transition: from.current === null ? 'translate 0.2s var(--ease-out)' : 'none' }}>
+        <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-frame/45" />
+        <Dialog.Content aria-describedby={undefined} className="rise-in fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-xl bg-surface shadow-float outline-none" style={{ translate: `0 ${y}px`, transition: from.current === null ? 'translate 0.2s var(--ease-out)' : 'none' }}>
           <div className="touch-none px-5 pt-2" onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button')) return; from.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => from.current !== null && setY(Math.max(0, e.clientY - from.current))} onPointerUp={() => { const far = y > 90; from.current = null; if (far) onClose(); else setY(0); }} onPointerCancel={() => { from.current = null; setY(0); }}>
             <span aria-hidden className="mx-auto block h-1 w-10 rounded-full bg-control/50" />
             <div className="flex items-center justify-between py-1.5"><Dialog.Title className="serif text-md">{title}</Dialog.Title><Dialog.Close className="btn btn-icon -mr-2.5" aria-label="Close"><X size={18} aria-hidden /></Dialog.Close></div>
@@ -59,7 +59,7 @@ export function Toolbar({ search, keys, children, sorts, count, extra }: { searc
   if (!phone) return <div className="flex flex-wrap items-center gap-2">{search}{children}{used.length > 0 && <button className="btn btn-quiet" onClick={clear}>Clear filters</button>}{count !== undefined && <span className="ml-auto text-sm text-muted tabular-nums">{count}</span>}{extra}</div>;
   return (
     <div>
-      <div className="flex items-center gap-2"><div className="min-w-0 flex-1">{search}</div>{(children || by.length > 0) && <button className={`btn ${n ? 'border-primary bg-primary-tint text-primary-dark' : ''}`} onClick={() => setOpen(true)}><SlidersHorizontal size={16} aria-hidden />Filters{n > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-white tabular-nums">{n}</span>}</button>}</div>
+      <div className="flex items-center gap-2"><div className="min-w-0 flex-1">{search}</div>{(children || by.length > 0) && <button className={`btn ${n ? 'border-primary bg-primary-tint text-primary-dark' : ''}`} onClick={() => setOpen(true)}><SlidersHorizontal size={16} aria-hidden />Filters{n > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-on-primary tabular-nums">{n}</span>}</button>}</div>
       {(count || used.length > 0 || extra) && <div className="mt-1.5 flex min-h-6 items-center justify-between gap-3 text-sm text-muted"><span className="tabular-nums">{count}</span>{used.length > 0 && <button className="-my-2 py-2 font-medium text-primary underline underline-offset-3" onClick={clear}>Clear filters</button>}{extra}</div>}
       {open && <Sheet title="Filters" onClose={() => setOpen(false)} footer={<><button className="btn" disabled={!used.length} onClick={clear}>Clear all</button><button className="btn btn-primary" onClick={() => setOpen(false)}>{count ? `Show ${count}` : 'Show results'}</button></>}>
         <InSheet value={true}><div className="grid gap-4">{children}

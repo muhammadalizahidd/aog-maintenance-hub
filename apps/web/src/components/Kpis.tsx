@@ -31,7 +31,7 @@ function Line({ g, tone }: { g: Graph; tone: Tone }) {
       <span aria-hidden className="absolute inset-x-2 inset-y-0">
         {at !== null && <span className="absolute inset-y-0 w-px bg-current opacity-40" style={{ left: `${x(i)}%` }} />}
         <span className="absolute size-2 -translate-1/2 rounded-full bg-current" style={{ left: `${x(i)}%`, top: `${y(p[i]!.value)}%` }} />
-        {at !== null && <span className={`pointer-events-none absolute bottom-full z-10 mb-1 rounded-md bg-ink px-2 py-1 text-xs whitespace-nowrap text-white ${i > n / 2 ? 'right-0' : 'left-0'}`}>{say(p[i]!)}</span>}
+        {at !== null && <span className={`pointer-events-none absolute bottom-full z-10 mb-1 rounded-md bg-tip px-2 py-1 text-xs whitespace-nowrap text-white ${i > n / 2 ? 'right-0' : 'left-0'}`}>{say(p[i]!)}</span>}
       </span>
     </span>
   );
@@ -47,7 +47,7 @@ export function Kpis({ items }: { items: Kpi[] }) {
     <ul aria-label="Key figures" tabIndex={items.some((k) => k.filter || k.to) ? undefined : 0} className="no-bar -mx-4 flex shrink-0 snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 py-0.5">
       {items.map((k) => {
         const on = !!k.filter && keys.every((x) => url.get(x) === (k.filter![x] ?? '')), tone: Tone = k.value === 0 ? 'green' : (k.tone ?? 'green');
-        const look = `flex h-full w-[154px] flex-col rounded-[12px] border bg-white px-3 pt-2.5 pb-2 text-left ${on ? 'border-primary bg-primary-tint ring-1 ring-primary' : 'border-line'}`;
+        const look = `flex h-full w-[154px] flex-col rounded-[12px] border bg-surface px-3 pt-2.5 pb-2 text-left ${on ? 'border-primary bg-primary-tint ring-1 ring-primary' : 'border-line'}`;
         const body = <><span className="w-full truncate text-xs font-medium">{k.label}</span><span className="mt-0.5 flex w-full items-center gap-2">{k.value === undefined ? <span className="my-2 block h-4 w-8 animate-pulse rounded bg-neutral-tint" /> : <span className="serif text-[27px] leading-8 whitespace-nowrap">{k.value}</span>}{k.graph && <span aria-hidden className="pointer-events-none ml-auto w-14 min-w-0 shrink [&>span]:h-7"><Line g={k.graph} tone={tone} /></span>}</span><span className="w-full truncate text-xs text-muted">{k.note || ' '}</span></>;
         return <li key={k.label} className="shrink-0 snap-start">{k.filter ? <button type="button" aria-pressed={on} className={look} onClick={() => press(k, on)}>{body}</button> : k.to ? <Link to={k.to} className={look}>{body}</Link> : <div className={look}>{body}</div>}</li>;
       })}
@@ -67,7 +67,7 @@ export function Kpis({ items }: { items: Kpi[] }) {
             <span className="mt-auto block w-full pt-1.5">{k.graph ? <Line g={k.graph} tone={tone} /> : <span className="block h-11" />}</span>
           </>
         );
-        const look = `flex h-full w-full flex-col rounded-lg border bg-white pt-3 pb-2 text-left shadow-sheet transition-[border-color,box-shadow] duration-150 ${on ? 'border-primary ring-1 ring-primary' : 'border-line'}`;
+        const look = `flex h-full w-full flex-col rounded-lg border bg-surface pt-3 pb-2 text-left shadow-sheet transition-[border-color,box-shadow] duration-150 ${on ? 'border-primary ring-1 ring-primary' : 'border-line'}`;
         return <li key={k.label} className="@container min-w-0">{k.filter ? <button type="button" aria-pressed={on} title={on ? 'Clear this filter' : `Show only: ${k.label.toLowerCase()}`} className={`${look} hover:border-primary`} onClick={() => press(k, on)}>{body}</button> : k.to ? <Link to={k.to} className={`${look} hover:border-primary`}>{body}</Link> : <div className={look}>{body}</div>}</li>;
       })}
     </ul>
@@ -80,7 +80,7 @@ export function Info({ of, dark }: { of: HelpKey; dark?: boolean }) {
   return (
     <Popover.Root>
       <Popover.Trigger aria-label="About this screen" className={`inline-grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-150 pointer-coarse:size-11 phone:size-11 ${dark ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-muted hover:bg-primary-tint hover:text-primary data-[state=open]:bg-primary-tint data-[state=open]:text-primary'}`}><InfoIcon size={18} strokeWidth={1.7} aria-hidden /></Popover.Trigger>
-      <Popover.Portal><Popover.Content align="start" sideOffset={6} collisionPadding={12} aria-label="About this screen" className="fade-in z-50 w-[380px] max-w-[calc(100vw-24px)] rounded-lg border border-line bg-white p-5 shadow-float outline-none">
+      <Popover.Portal><Popover.Content align="start" sideOffset={6} collisionPadding={12} aria-label="About this screen" className="fade-in z-50 w-[380px] max-w-[calc(100vw-24px)] rounded-lg border border-line bg-surface p-5 shadow-float outline-none">
         <div className="flex items-start gap-3"><p className="flex-1 text-base font-medium">{h.purpose}</p><Popover.Close aria-label="Close" className="btn btn-icon -mt-1.5 -mr-2 size-8"><X size={15} aria-hidden /></Popover.Close></div>
         <ul className="mt-3 list-disc space-y-1.5 pl-4 text-sm text-muted marker:text-primary">{h.points.map((p) => <li key={p}>{p}</li>)}</ul>
       </Popover.Content></Popover.Portal>

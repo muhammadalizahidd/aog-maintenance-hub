@@ -127,8 +127,8 @@ export function Drawer({ title, description, onClose, children, extra, width = 5
   return (
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-primary-dark/45" />
-        <Dialog.Content className="slide-in fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-white shadow-float outline-none md:inset-y-2.5 md:right-2.5 md:rounded-lg phone:inset-y-0 phone:right-0 phone:rounded-none" style={phone ? { bottom: 'var(--kb)' } : { maxWidth: width }} onInteractOutside={(e) => { /* A link in a confirmation must not count as closing the panel. */ if ((e.detail.originalEvent.target as HTMLElement | null)?.closest?.('[data-toasts]')) e.preventDefault(); }} {...(!description && { 'aria-describedby': undefined })}>
+        <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-frame/45" />
+        <Dialog.Content className="slide-in fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-surface shadow-float outline-none md:inset-y-2.5 md:right-2.5 md:rounded-lg phone:inset-y-0 phone:right-0 phone:rounded-none" style={phone ? { bottom: 'var(--kb)' } : { maxWidth: width }} onInteractOutside={(e) => { /* A link in a confirmation must not count as closing the panel. */ if ((e.detail.originalEvent.target as HTMLElement | null)?.closest?.('[data-toasts]')) e.preventDefault(); }} {...(!description && { 'aria-describedby': undefined })}>
           <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4 phone:items-center phone:gap-1 phone:px-2 phone:pt-[calc(6px+env(safe-area-inset-top))] phone:pb-1.5">
             {phone && <Dialog.Close className="btn btn-icon" aria-label="Close"><ArrowLeft size={20} aria-hidden /></Dialog.Close>}
             <div className="min-w-0 phone:flex-1 phone:py-1"><Dialog.Title className="serif text-md phone:text-[19px] phone:leading-6">{title}</Dialog.Title>{description && <Dialog.Description className="text-sm text-muted">{description}</Dialog.Description>}</div>
@@ -145,8 +145,8 @@ export function Confirm({ title, children, action, danger, onConfirm, onClose, b
   return (
     <AlertDialog.Root open onOpenChange={(o) => !o && onClose()}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fade-in fixed inset-0 z-50 bg-primary-dark/55" />
-        <AlertDialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100vw-32px))] -translate-1/2 rounded-lg bg-white p-6 shadow-float outline-none">
+        <AlertDialog.Overlay className="fade-in fixed inset-0 z-50 bg-frame/55" />
+        <AlertDialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100vw-32px))] -translate-1/2 rounded-lg bg-surface p-6 shadow-float outline-none">
           <AlertDialog.Title className="serif text-md">{title}</AlertDialog.Title>
           <AlertDialog.Description asChild><div className="mt-1.5 text-muted">{children}</div></AlertDialog.Description>
           <div className="mt-6 flex justify-end gap-2 phone:flex-col-reverse"><AlertDialog.Cancel className="btn">Keep as is</AlertDialog.Cancel><button className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy} onClick={onConfirm}>{action}</button></div>
@@ -162,7 +162,7 @@ export function More({ items, label = 'More actions', dark }: { items: MenuItem[
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger className={`btn btn-icon ${dark ? 'text-white hover:bg-white/10 hover:text-white' : ''}`} aria-label={label}><Ellipsis size={16} aria-hidden /></DropdownMenu.Trigger>
-      <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={4} className="fade-in z-50 min-w-48 rounded-[12px] border border-line bg-white p-1.5 shadow-float">
+      <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={4} className="fade-in z-50 min-w-48 rounded-[12px] border border-line bg-surface p-1.5 shadow-float">
         {shown.map((i) => <DropdownMenu.Item key={i.label} onSelect={i.onSelect} className={`flex h-10 cursor-pointer items-center rounded-[7px] px-3 text-sm font-medium outline-none data-highlighted:bg-primary-tint phone:h-12 phone:text-base ${i.danger ? 'text-red' : ''}`}>{i.label}</DropdownMenu.Item>)}
       </DropdownMenu.Content></DropdownMenu.Portal>
     </DropdownMenu.Root>
@@ -173,7 +173,7 @@ export function Toaster() {
   return (
     <div aria-live="polite" data-toasts onPointerDown={(e) => e.stopPropagation() /* Radix acts on an outside press after the click, when the toast is already gone. */} className="no-print pointer-events-none fixed bottom-4 left-4 z-[60] flex w-[min(440px,calc(100vw-32px))] flex-col lg:left-65 gap-2 phone:bottom-[calc(var(--bar)+10px)]">
       {list.map((t) => (
-        <div key={t.id} role={t.bad ? 'alert' : undefined} className={`fade-in pointer-events-auto flex items-center gap-3 rounded-[12px] py-3 pr-2.5 pl-4 text-sm font-medium text-white shadow-float ${t.bad ? 'bg-red' : 'bg-ink'}`}>
+        <div key={t.id} role={t.bad ? 'alert' : undefined} className={`fade-in pointer-events-auto flex items-center gap-3 rounded-[12px] py-3 pr-2.5 pl-4 text-sm font-medium text-white shadow-float ${t.bad ? 'bg-danger' : 'bg-tip'}`}>
           {t.bad ? <TriangleAlert size={15} className="shrink-0" aria-hidden /> : <Check size={15} className="shrink-0" aria-hidden />}<span className="flex-1">{t.text}</span>
           {t.link && <button className="rounded px-2 py-1 font-medium underline underline-offset-2" onClick={() => { nav(t.link!.href); dismiss(t.id); }}>{t.link.label}</button>}
           <button aria-label="Dismiss" className="rounded p-1" onClick={() => dismiss(t.id)}><X size={14} aria-hidden /></button>
@@ -204,5 +204,5 @@ export function Diff({ before, after }: { before: string; after: string }) {
     else if (j < b.length && (i >= a.length || m[i]![j + 1]! >= m[i + 1]![j]!)) { right.push(<ins key={`r${j}`} className="rounded-sm bg-green-tint text-green no-underline">{b[j]}</ins>); j++; }
     else { left.push(<del key={`l${i}`} className="rounded-sm bg-red-tint text-red">{a[i]}</del>); i++; }
   }
-  return <div className="grid gap-3 text-sm sm:grid-cols-2"><div className="rounded-md border border-line bg-white p-3"><p className="label mb-1">Before</p><p>{left}</p></div><div className="rounded-md border border-line bg-white p-3"><p className="label mb-1">Now</p><p>{right}</p></div></div>;
+  return <div className="grid gap-3 text-sm sm:grid-cols-2"><div className="rounded-md border border-line bg-surface p-3"><p className="label mb-1">Before</p><p>{left}</p></div><div className="rounded-md border border-line bg-surface p-3"><p className="label mb-1">Now</p><p>{right}</p></div></div>;
 }

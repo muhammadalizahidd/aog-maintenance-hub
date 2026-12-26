@@ -78,7 +78,7 @@ export function RecordForm({ schema, defaults, fields, submit, onSubmit, onDone,
   );
 }
 export function Chips({ options, value, onChange }: { options: string[]; value: string[]; onChange: (v: string[]) => void }) {
-  return <div className="flex flex-wrap gap-1.5">{options.map((o) => { const on = value.includes(o); return <button key={o} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])} className={`h-9 rounded-md border px-3.5 pointer-coarse:h-11 phone:h-11 text-sm font-medium ${on ? 'border-primary bg-primary text-white' : 'border-control bg-white hover:bg-bg'}`}>{o}</button>; })}</div>;
+  return <div className="flex flex-wrap gap-1.5">{options.map((o) => { const on = value.includes(o); return <button key={o} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])} className={`h-9 rounded-md border px-3.5 pointer-coarse:h-11 phone:h-11 text-sm font-medium ${on ? 'border-primary bg-primary text-on-primary' : 'border-control bg-surface hover:bg-bg'}`}>{o}</button>; })}</div>;
 }
 export function FormDrawer({ title, description, onClose, ...form }: FormProps & { title: string; description?: string; onClose: () => void }) {
   return <Drawer title={title} description={description} onClose={onClose}><RecordForm {...form} onCancel={onClose} onDone={form.onDone ?? onClose} /></Drawer>;

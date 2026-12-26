@@ -181,6 +181,14 @@ The front page headline alone goes up to 104px. Reading (17px) is for front page
 - Table rows are at least 56px. Long lists scroll in their panel; on a short window the page scrolls too.
 - The front page column is 1320px wide at most.
 
+## Themes
+
+Three colour themes: **Racing green** (the default, described above), **Navy and gold**, and **Navy and gold, dark**. A person picks one from the palette button in the top bar, or from the menu on a phone. The browser remembers it.
+
+- Values are in `styles.css`; the list is in `lib/theme.ts`; `index.html` applies the saved one before the first paint. A new theme needs an entry in all three.
+- Never write a colour into a component. Use `surface` for panels, `frame` for dark bars and overlays, `on-primary` and `on-gold` for text on those fills, `tip` for tooltips. `white` is only for text and lines on dark frames.
+- Red, amber and green keep their meaning in every theme. Printing always uses the default colours.
+
 ## Phones
 
 A phone is up to 767px wide, or a short touch screen on its side. CSS uses the `phone:` variant and code uses `usePhone()`; both share one rule.
