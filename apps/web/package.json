@@ -10,7 +10,10 @@
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@fontsource/gilda-display": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
     "@hookform/resolvers": "^7.0.29",
     "@mp/shared": "^1.0.0",
     "@tanstack/react-query": "^5.108.10",

@@ -57,6 +57,8 @@
 /* Other themes. Screen only, so printed packs look the same whatever the person has chosen. */
 @media screen {
   :root[data-theme^='navy'] {
+    --font-sans: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif; --font-display: 'Instrument Serif', Georgia, serif;
+    --font-ref: 'JetBrains Mono', ui-monospace, Consolas, monospace; --ref-size: 0.9em;
     --shade: 16 28 44;
     --color-frame: #101c2c; --color-tip: #182430; --color-danger: #ac3826; --color-gold: #d9b67f; --color-on-gold: #101c2c;
     --color-face: #f0ece4; --color-face-1: #101c2c; --color-face-2: #2a3b51; --color-face-3: #3d5673;
@@ -138,7 +140,10 @@
   td .btn-icon { height: 36px; }
   .panel { @apply rounded-lg border border-line bg-surface shadow-sheet; }
   .link { @apply font-medium text-primary-dark underline decoration-control/70 underline-offset-3 hover:decoration-primary-dark; }
+  /* Pack, task and document numbers. The navy themes set them in a typewriter face, except inside a heading. */
   .ref { font-variant-numeric: tabular-nums; }
+  .ref:not(.input) { font-family: var(--font-ref, inherit); font-size: var(--ref-size, inherit); }
+  :is(h1, h2, h3, .serif) .ref { font: inherit; }
   td .ref { @apply whitespace-nowrap; }
   .scroll { @apply min-h-0 overflow-auto; scrollbar-width: thin; scrollbar-color: var(--color-control) transparent; }
   .label { @apply text-xs font-medium text-muted; }

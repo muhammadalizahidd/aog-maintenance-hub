@@ -186,6 +186,7 @@ The front page headline alone goes up to 104px. Reading (17px) is for front page
 Three colour themes: **Racing green** (the default, described above), **Navy and gold**, and **Navy and gold, dark**. A person picks one from the palette button in the top bar, or from the menu on a phone. The browser remembers it.
 
 - Values are in `styles.css`; the list is in `lib/theme.ts`; `index.html` applies the saved one before the first paint. A new theme needs an entry in all three.
+- The navy themes also change the type: Instrument Serif for headings, Instrument Sans for text and JetBrains Mono for reference numbers (`.ref`). Browsers download these only when needed.
 - Never write a colour into a component. Use `surface` for panels, `frame` for dark bars and overlays, `on-primary` and `on-gold` for text on those fills, `tip` for tooltips. `white` is only for text and lines on dark frames.
 - Red, amber and green keep their meaning in every theme. Printing always uses the default colours.
 
