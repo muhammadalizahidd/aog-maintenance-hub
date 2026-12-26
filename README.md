@@ -32,7 +32,7 @@ Copy `.env.example` to `.env` to change these.
 
 Supabase keeps the records in PostgreSQL and the uploaded files in private storage. It does not run the app; [Netlify](#deploy-to-netlify) does that.
 
-1. Create a Supabase project. For Netlify choose the London region, where the server is set to run.
+1. Create a Supabase project. For Netlify choose **East US (Ohio)**, where its functions run unless your plan lets you pick another region.
 2. Copy `.env.example` to `.env` and fill in these. Never share them or put them in the web app.
 
 | Setting | Where to find it |
@@ -87,7 +87,8 @@ Good to know:
 - After changing a variable, deploy again. Changes do not reach a site that is already running.
 - Every push to the main branch updates the live site and, if needed, the tables. It never adds or removes records.
 - Uploaded files can be up to 4 MB on Netlify, instead of 10 MB, because of its limit on request size.
-- The function runs in London. If your Supabase project is elsewhere, change `region` in `netlify/functions/api.mjs` to match, or every page will be slower.
+- The function runs in Ohio, USA, unless your Netlify plan lets you choose a region. If Supabase is far from it, every page is slower. On a plan that allows it, choose the region nearest Supabase in the function settings in Netlify.
+- Do not add `DATABASE_DRIVER` or `PORT` to Netlify, and do not mark `SIGNING_PIN` as secret. Netlify stops the build when a value marked as secret also appears in the code.
 - If the site says the system is not available, the function log in Netlify gives the reason.
 
 ## Test it

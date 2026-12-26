@@ -23,7 +23,7 @@ Drizzle ORM ── one PostgreSQL schema
 - **Conflicts.** Editable records carry a version number, so a stale save is refused rather than overwriting newer work.
 - **Assistant boundary.** Procedure search reads only current sections of approved documents. No assistant route can sign, release or close.
 - **Guidance.** The API works out the next step for each pack and person from the same rules that allow or refuse an action, so the guidance and the rules agree.
-- **Hosting.** On Netlify the website is served as files and `netlify/server.mts` passes each `/api` request to the same Fastify app, running as a function in London. Records and files are in Supabase, because a function keeps nothing between runs.
+- **Hosting.** On Netlify the website is served as files and `netlify/server.mts` passes each `/api` request to the same Fastify app, running as a function, in Ohio unless another region is chosen. Records and files are in Supabase, because a function keeps nothing between runs.
 - **Database access.** Row level security is on for every table with no policies, so Supabase's public web interface cannot reach them. Only the API can.
 
 ## Known limits
