@@ -91,13 +91,17 @@ Good to know:
 - Do not add `DATABASE_DRIVER` or `PORT` to Netlify, and do not mark `SIGNING_PIN` as secret. Netlify stops the build when a value marked as secret also appears in the code.
 - If the site says the system is not available, the function log in Netlify gives the reason.
 
+## Use it on a phone
+
+Open the site address in the phone's browser. To keep it as an app, choose **Add to Home Screen** in the browser's share or options menu. It needs a connection: nothing is saved or signed offline.
+
 ## Test it
 
 ```bash
 npm run typecheck
 npm test          # workflow rules, through the API
 npm run build
-npm run test:e2e  # one job from sign-in to closure, create/edit/delete for every record, forms, layout and accessibility in Chrome
+npm run test:e2e  # one job from sign-in to closure, create/edit/delete for every record, forms, layout and accessibility in Chrome, and one job by touch at phone size
 ```
 
 Tests ignore `.env`, so they never touch live records. To run `npm test` on a separate PostgreSQL server, set `DATABASE_DRIVER` and `DATABASE_URL` in the terminal. It creates and removes its own test databases.

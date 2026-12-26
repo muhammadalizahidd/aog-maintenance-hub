@@ -5,6 +5,7 @@ import * as S from '@mp/shared';
 import type { Defect, Flag, Task } from '@mp/shared';
 import { api, ApiError, fmtTime, plural, post, upload, useAct, useGet, useList, useMe } from '../lib/api.ts';
 import { DefectForm, FileLink, TaskForm, TextAction, useAircraft, usePeople, useSave } from './forms.tsx';
+import { TakePhoto } from './mobile.tsx';
 import { FormDrawer, RecordForm } from './RecordForm.tsx';
 import { Badge, CheckRow, Confirm, Diff, Drawer, Fact, FlagBadge, Loading, More, Problem, Section, Status, opts } from './ui.tsx';
 
@@ -25,8 +26,8 @@ export function TaskPanel({ id, showPack = true }: { id: string; showPack?: bool
   const signed = k.signatures.filter((s) => !s.superseded), needed = k.signoffType === 'independent' ? 2 : 1;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="scroll flex-1">
-        <div className="border-b border-line px-6 py-4">
+      <div className="scroll flex-1 overscroll-contain">
+        <div className="border-b border-line px-6 py-4 phone:px-4">
           <div className="flex items-start justify-between gap-2">
             <h2 className="text-[20px] leading-[26px] font-medium">{k.title}</h2>
             <More label="More task actions" items={[
@@ -39,7 +40,7 @@ export function TaskPanel({ id, showPack = true }: { id: string; showPack?: bool
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5"><Status of={S.TASK_STATUS} value={k.status} />{k.openFlags > 0 && <FlagBadge />}{k.openDefects > 0 && <Badge tone="red">{plural(k.openDefects, 'open defect')}</Badge>}{showPack && <Link className="link text-sm" to={`/packs/${k.packId}?task=${k.id}`}>{k.packNumber} on {k.registration}</Link>}</div>
           {k.status === 'blocked' && <p className="mt-2 rounded-md bg-red-tint p-2 text-sm text-red">Blocked: {k.blockReason}</p>}
           {k.status === 'not_required' && <p className="mt-2 rounded-md bg-neutral-tint p-2 text-sm">Not required: {k.notRequiredReason}</p>}
-          <dl className="record mt-4 grid-cols-3 text-sm">
+          <dl className="record mt-4 grid-cols-3 text-sm phone:grid-cols-2">
             <Fact label="Assigned to">{k.assigneeName ?? 'Nobody yet'}{canAssign && <button className="link ml-1.5" onClick={() => setOpen('assign')}>{k.assigneeName ? 'Change' : 'Assign'}</button>}</Fact>
             <Fact label="Skill">{k.skill}</Fact><Fact label="Shift">{k.shift ? S.SHIFTS[k.shift] : '–'}</Fact>
             <Fact label="Hours">{k.loggedHours} logged of {k.estHours ?? '–'}</Fact><Fact label="Zone">{k.zone || '–'}</Fact><Fact label="Sign-off">{k.signoffType ? S.SIGNOFF_TYPES[k.signoffType] : '–'}</Fact>
@@ -48,12 +49,12 @@ export function TaskPanel({ id, showPack = true }: { id: string; showPack?: bool
         {flags.map((f) => <FlagReview key={f.id} flag={f} task={k} />)}
         <Section title="Procedure">
           {k.references.map((r) => (
-            <details key={r.id} className="group rounded-md border border-line not-last:mb-1.5"><summary className="flex cursor-pointer items-center gap-2 px-2.5 py-1.5 text-sm"><span className="ref">{r.documentNumber}</span>{r.section} {r.heading}<span className="ml-auto text-xs text-muted">Rev {r.revision}{r.revisionStatus === 'superseded' && ', superseded'}</span></summary><div className="border-t border-line px-2.5 py-2 text-sm"><p>{r.text}</p><Link className="link mt-1.5 inline-block" to={`/documents/${r.documentId}?section=${encodeURIComponent(r.section)}`}>Open document</Link></div></details>
+            <details key={r.id} className="group rounded-md border border-line not-last:mb-1.5"><summary className="flex cursor-pointer items-center gap-2 px-2.5 py-1.5 text-sm phone:min-h-12 phone:flex-wrap phone:gap-y-0.5 phone:py-2.5"><span className="ref whitespace-nowrap">{r.documentNumber}</span><span className="phone:order-3 phone:basis-full">{r.section} {r.heading}</span><span className="ml-auto text-xs whitespace-nowrap text-muted">Rev {r.revision}{r.revisionStatus === 'superseded' && ', superseded'}</span></summary><div className="border-t border-line px-2.5 py-2 text-sm"><p>{r.text}</p><Link className="link mt-1.5 inline-block phone:py-3" to={`/documents/${r.documentId}?section=${encodeURIComponent(r.section)}`}>Open document</Link></div></details>
           ))}
           {!k.references.length && <p className="text-sm text-muted">No reference yet.</p>}
         </Section>
         <Section title={`Steps (${k.steps.filter((s) => s.done).length} of ${k.steps.length})`}>
-          <ol className="space-y-0.5">{k.steps.map((s, i) => <li key={i}><label className={`flex gap-2.5 rounded px-1 py-1 ${working ? 'cursor-pointer hover:bg-bg' : ''}`}><input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={s.done} disabled={!working || busy} onChange={(e) => run(() => post(`/tasks/${id}/step`, { index: i, done: e.target.checked }))} /><span className={s.done ? 'text-muted' : ''}>{s.text}</span></label></li>)}</ol>
+          <ol className="space-y-0.5">{k.steps.map((s, i) => <li key={i}><label className={`flex gap-2.5 rounded px-1 py-1 phone:min-h-12 phone:items-center phone:gap-3.5 phone:text-base ${working ? 'cursor-pointer hover:bg-bg' : ''}`}><input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={s.done} disabled={!working || busy} onChange={(e) => run(() => post(`/tasks/${id}/step`, { index: i, done: e.target.checked }))} /><span className={s.done ? 'text-muted' : ''}>{s.text}</span></label></li>)}</ol>
           {live && !working && ['not_started', 'in_progress'].includes(k.status) && <p className="mt-1 text-xs text-muted">{mine ? 'Start the task to tick off steps.' : k.assigneeName ? `Only ${k.assigneeName} can complete these steps.` : 'Assign someone before work starts.'}</p>}
         </Section>
         <Notes task={k} working={working} />
@@ -97,7 +98,7 @@ function Footer({ k, mine, live, busy, signed, needed, act, openFlags, onAssign,
   else if (k.status === 'not_started') { note = 'Ready to start.'; button = <button className="btn btn-primary" disabled={busy} onClick={() => act('start', 'Task started')}>Start task</button>; }
   else if (k.status === 'blocked') { note = 'Continue when the problem is solved.'; button = <button className="btn btn-primary" disabled={busy} onClick={() => act('unblock', 'Task unblocked')}>Unblock task</button>; }
   else { items = k.submitBlockers; note = items.length ? 'Before you can submit:' : 'Everything is complete.'; button = <button className="btn btn-primary" disabled={busy || items.length > 0} onClick={() => act('submit', 'Submitted for sign-off')}>Submit for sign-off</button>; }
-  return <div className="flex items-end justify-between gap-3 border-t border-line bg-bg px-6 py-3.5"><div className="min-w-0 text-sm"><p className={items.length ? 'font-medium' : ''}>{note}</p>{items.length > 0 && <ul className="mt-0.5 list-disc pl-4 text-muted">{items.map((i) => <li key={i}>{i}</li>)}</ul>}</div>{button}</div>;
+  return <div className="foot flex items-end justify-between gap-3 border-t border-line bg-bg px-6 py-3.5 phone:flex-col phone:items-stretch phone:gap-2.5 phone:[&>.btn]:h-12! phone:[&>.btn]:flex-none! phone:[&>.btn]:text-base"><div className="min-w-0 text-sm"><p className={items.length ? 'font-medium' : ''}>{note}</p>{items.length > 0 && <ul className="mt-0.5 list-disc pl-4 text-muted">{items.map((i) => <li key={i}>{i}</li>)}</ul>}</div>{button}</div>;
 }
 
 function Notes({ task: k, working }: { task: Task; working: boolean }) {
@@ -119,9 +120,9 @@ function Evidence({ task: k, working }: { task: Task; working: boolean }) {
   const pick = (label: string, form = '') => <label className="btn h-8 cursor-pointer px-2 focus-within:outline-2 focus-within:outline-primary"><Upload size={13} aria-hidden />Upload<input type="file" className="sr-only" aria-label={label} accept=".pdf,.png,.jpg,.jpeg" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void send(f, form); e.target.value = ''; }} /></label>;
   return (
     <Section title="Forms and files" action={working && <span className="flex items-center gap-1 text-xs text-muted"><Paperclip size={12} aria-hidden />PDF, PNG or JPG</span>}>
-      <ul className="text-sm">{(k.requiredForms ?? []).map((f) => { const have = k.attachments.filter((a) => a.formType === f); return <CheckRow key={f} ok={have.length > 0}><div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1"><span>{f}</span>{have.map(file)}{!have.length && working && <span className="ml-auto flex gap-1.5">{pick(`Upload ${f}`, f)}</span>}</div></CheckRow>; })}</ul>
+      <ul className="text-sm">{(k.requiredForms ?? []).map((f) => { const have = k.attachments.filter((a) => a.formType === f); return <CheckRow key={f} ok={have.length > 0}><div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1"><span className="phone:basis-full">{f}</span>{have.map(file)}{!have.length && working && <span className="ml-auto flex gap-1.5 phone:ml-0"><TakePhoto label="Photo" name={`Photograph ${f}`} disabled={busy} onPick={(x) => void send(x, f)} />{pick(`Upload ${f}`, f)}</span>}</div></CheckRow>; })}</ul>
       {!(k.requiredForms ?? []).length && <p className="text-sm text-muted">{k.requiredForms ? 'No form is needed.' : 'Required forms have not been decided.'}</p>}
-      {(other.length > 0 || working) && <div className="mt-1.5 flex flex-wrap items-center gap-3">{other.map(file)}{working && <span className="flex items-center gap-2 text-sm text-muted">Other files {pick('Upload another file')}</span>}</div>}
+      {(other.length > 0 || working) && <div className="mt-1.5 flex flex-wrap items-center gap-3">{other.map(file)}{working && <span className="flex flex-wrap items-center gap-2 text-sm text-muted">Other files <TakePhoto disabled={busy} onPick={(x) => void send(x)} />{pick('Upload another file')}</span>}</div>}
     </Section>
   );
 }
@@ -131,7 +132,7 @@ function FlagReview({ flag: f, task: k }: { flag: Flag; task: Task }) {
   const options: Record<string, string> = signed ? { no_effect: 'No effect on this task', reopen: 'Reopen for rework' } : { updated: 'Updated to new revision', no_effect: 'No effect on this task' };
   return (
     <section className="border-b border-line bg-amber-tint/50" aria-label="Document change to review">
-      <div className="px-6 pt-4"><h3 className="text-[15px] font-medium">The procedure changed: revision {f.oldRevision} to {f.newRevision}</h3><p className="mb-2 text-sm text-muted"><span className="ref">{f.documentNumber}</span>, section {f.section}. {signed ? 'This task is already signed, so a certifying engineer decides whether the signature still stands.' : 'Compare the wording and record what it means for this task.'}</p><Diff before={f.oldText} after={f.newText} /></div>
+      <div className="px-6 pt-4 phone:px-4"><h3 className="text-[15px] font-medium">The procedure changed: revision {f.oldRevision} to {f.newRevision}</h3><p className="mb-2 text-sm text-muted"><span className="ref">{f.documentNumber}</span>, section {f.section}. {signed ? 'This task is already signed, so a certifying engineer decides whether the signature still stands.' : 'Compare the wording and record what it means for this task.'}</p><Diff before={f.oldText} after={f.newText} /></div>
       {allowed ? <RecordForm schema={S.resolveFlagSchema} submit="Record outcome" defaults={{ resolution: '', reason: '' }} fields={[{ name: 'resolution', label: 'Outcome', type: 'select', options: opts(options), hint: signed ? 'Reopening replaces the changed steps and needs new signatures' : 'Updating replaces the changed steps, which must then be completed' }, { name: 'reason', label: 'Reason', type: 'textarea', rows: 2 }]}
           onSubmit={(v) => save(() => post(`/revision-flags/${f.id}/resolve`, v), 'Outcome recorded')} />
         : <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm"><p>Waiting for a {signed ? 'certifying engineer' : 'planner'}.</p></div>}

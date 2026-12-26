@@ -21,7 +21,7 @@ A revised document identifies every task that relies on the changed sections, an
 
 ## Operating Context
 
-Planning desk and hangar office, on ordinary laptops at 1366 x 768 and up. Tablets are supported. Phones are readable for working screens.
+Planning desk and hangar office, on ordinary laptops at 1366 x 768 and up. Tablets and phones are supported on every screen. A connection is needed: nothing is saved or signed offline.
 
 ## Capabilities and Constraints
 

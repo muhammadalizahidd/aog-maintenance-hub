@@ -116,9 +116,9 @@ function RefPicker({ value, onChange, docs, suggestion }: { value: RefV[]; onCha
     <div className="space-y-1.5">
       {suggestion && !value.some((r) => r.section) && <button type="button" className="flex w-full items-center gap-3 rounded-md border border-primary/30 bg-primary-tint px-3.5 py-2.5 text-left text-sm transition-colors duration-150 hover:border-primary" onClick={() => onChange([{ documentId: suggestion.documentId, section: suggestion.section }])}><span className="min-w-0 flex-1"><span className="block text-xs text-muted">Suggested from the task title</span>{suggestion.label}</span><span className="font-medium text-primary">Use this</span></button>}
       {rows.map((r, i) => (
-        <div key={i} className="flex gap-1.5">
-          <select aria-label="Document" className="input" value={r.documentId} onChange={(e) => set(i, { documentId: e.target.value, section: '' })}><option value="">Choose a document…</option>{docs.map((d) => <option key={d.id} value={d.id}>{d.number}</option>)}</select>
-          <select aria-label="Section" className="input" disabled={!r.documentId} value={r.section} onChange={(e) => set(i, { section: e.target.value })}><option value="">Section…</option>{docs.find((d) => d.id === r.documentId)?.sections.map((s) => <option key={s.number} value={s.number}>{s.number} {s.heading}</option>)}</select>
+        <div key={i} className="flex gap-1.5 phone:flex-wrap">
+          <select aria-label="Document" className="input phone:w-auto phone:flex-1" value={r.documentId} onChange={(e) => set(i, { documentId: e.target.value, section: '' })}><option value="">Choose a document…</option>{docs.map((d) => <option key={d.id} value={d.id}>{d.number}</option>)}</select>
+          <select aria-label="Section" className="input phone:order-3" disabled={!r.documentId} value={r.section} onChange={(e) => set(i, { section: e.target.value })}><option value="">Section…</option>{docs.find((d) => d.id === r.documentId)?.sections.map((s) => <option key={s.number} value={s.number}>{s.number} {s.heading}</option>)}</select>
           {value.length > 0 && <button type="button" className="btn btn-icon" aria-label="Remove reference" onClick={() => onChange(rows.filter((_, n) => n !== i))}><X size={14} aria-hidden /></button>}
         </div>
       ))}
@@ -130,7 +130,7 @@ function FormsPicker({ value, onChange }: { value: string[] | null; onChange: (v
   return (
     <div className="flex flex-wrap gap-1.5">
       <Chips options={[...S.FORMS]} value={value ?? []} onChange={(v) => onChange(v.length ? v : null)} />
-      <button type="button" aria-pressed={value?.length === 0} onClick={() => onChange(value?.length === 0 ? null : [])} className={`h-9 rounded-md border px-3.5 text-sm ${value?.length === 0 ? 'border-primary bg-primary text-white' : 'border-control bg-white hover:bg-bg'}`}>No form needed</button>
+      <button type="button" aria-pressed={value?.length === 0} onClick={() => onChange(value?.length === 0 ? null : [])} className={`h-9 rounded-md border px-3.5 text-sm pointer-coarse:h-11 phone:h-11 ${value?.length === 0 ? 'border-primary bg-primary text-white' : 'border-control bg-white hover:bg-bg'}`}>No form needed</button>
     </div>
   );
 }
@@ -211,7 +211,7 @@ export function DefectForm({ record, task, onClose }: P<Defect> & { task?: Task 
     fields={[
       { name: 'title', label: 'Title' }, { name: 'aircraftId', label: 'Aircraft', type: 'select', options: planeOpts(planes, record?.aircraftId), half: true, onPick: () => ({ taskId: '' }) }, { name: 'severity', label: 'Severity', type: 'select', options: opts(S.SEVERITIES), half: true },
       { name: 'taskId', label: 'Related task', type: 'custom', optional: true, hint: 'A related task links the defect to its work pack', render: (p, v) => <select id={p.id} aria-label="Related task" className="input" aria-invalid={p.invalid} value={p.value ?? ''} onChange={(e) => p.onChange(e.target.value)}><option value="">None</option>{record?.taskId && record.aircraftId === v.aircraftId && !tasks.some((k) => k.id === record.taskId) && <option value={record.taskId}>{record.packNumber}: {record.taskTitle}</option>}{[...(task && !tasks.some((k) => k.id === task.id) ? [task] : []), ...tasks].filter((k) => k.aircraftId === v.aircraftId).map((k) => <option key={k.id} value={k.id}>{k.packNumber}: {k.title}</option>)}</select>, onPick: (id) => { const k = tasks.find((x) => x.id === id); return k ? { ata: k.ata } : undefined; } },
-      { name: 'ata', label: 'ATA chapter', half: true }, { name: 'description', label: 'Description', type: 'textarea' }, { name: 'file', label: 'Photo or document', type: 'file', optional: true },
+      { name: 'ata', label: 'ATA chapter', half: true }, { name: 'description', label: 'Description', type: 'textarea' }, { name: 'file', label: 'Photo or document', type: 'file', photo: true, optional: true },
     ]}
     onSubmit={(v, raw) => save(async () => { const r = await (record ? api('PATCH', `/defects/${record.id}`, { ...v, version: record.version }) : post('/defects', v)); await attach('defect', record?.id ?? r.id, raw.file); return r; }, (r: any) => (record ? 'Defect saved' : `${r.number} raised`), (r: any) => (record ? undefined : { label: 'Open defect', href: `/review?tab=defects&defect=${r.id}` }))} />;
 }

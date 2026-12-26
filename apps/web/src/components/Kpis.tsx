@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import type { Overview, Tone } from '@mp/shared';
 import { fmtDate, useGet, useUrl, type Params } from '../lib/api.ts';
 import { HELP, type HelpKey } from '../lib/help.ts';
+import { usePhone } from './mobile.tsx';
 
 export const useOverview = () => useGet<Overview>('/overview').data;
 
@@ -39,7 +40,19 @@ function Line({ g, tone }: { g: Graph; tone: Tone }) {
 /** `filter` makes the card a filter for the list below it. `to` makes it a link. `tone` colours the line by status: red late or stopped, amber waiting, green on track. A figure of zero is always green. */
 export interface Kpi { label: string; value: ReactNode; note: string; icon: LucideIcon; tone?: Tone; graph?: Graph; filter?: Params; to?: string }
 export function Kpis({ items }: { items: Kpi[] }) {
-  const url = useUrl(), keys = [...new Set(items.flatMap((k) => Object.keys(k.filter ?? {})))];
+  const url = useUrl(), phone = usePhone(), keys = [...new Set(items.flatMap((k) => Object.keys(k.filter ?? {})))];
+  const press = (k: Kpi, on: boolean) => url.set({ ...Object.fromEntries(keys.map((x) => [x, null])), ...(on ? {} : k.filter), page: null });
+  // One row to swipe, so the work below is on the first screen.
+  if (phone) return (
+    <ul aria-label="Key figures" tabIndex={items.some((k) => k.filter || k.to) ? undefined : 0} className="no-bar -mx-4 flex shrink-0 snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 py-0.5">
+      {items.map((k) => {
+        const on = !!k.filter && keys.every((x) => url.get(x) === (k.filter![x] ?? '')), tone: Tone = k.value === 0 ? 'green' : (k.tone ?? 'green');
+        const look = `flex h-full w-[154px] flex-col rounded-[12px] border bg-white px-3 pt-2.5 pb-2 text-left ${on ? 'border-primary bg-primary-tint ring-1 ring-primary' : 'border-line'}`;
+        const body = <><span className="w-full truncate text-xs font-medium">{k.label}</span><span className="mt-0.5 flex w-full items-center gap-2">{k.value === undefined ? <span className="my-2 block h-4 w-8 animate-pulse rounded bg-neutral-tint" /> : <span className="serif text-[27px] leading-8 whitespace-nowrap">{k.value}</span>}{k.graph && <span aria-hidden className="pointer-events-none ml-auto w-14 min-w-0 shrink [&>span]:h-7"><Line g={k.graph} tone={tone} /></span>}</span><span className="w-full truncate text-xs text-muted">{k.note || ' '}</span></>;
+        return <li key={k.label} className="shrink-0 snap-start">{k.filter ? <button type="button" aria-pressed={on} className={look} onClick={() => press(k, on)}>{body}</button> : k.to ? <Link to={k.to} className={look}>{body}</Link> : <div className={look}>{body}</div>}</li>;
+      })}
+    </ul>
+  );
   return (
     <ul aria-label="Key figures" className={`grid shrink-0 grid-cols-2 gap-3 ${items.length > 4 ? 'md:grid-cols-3 2xl:grid-cols-6' : 'lg:grid-cols-4'}`}>
       {items.map((k) => {
@@ -55,7 +68,7 @@ export function Kpis({ items }: { items: Kpi[] }) {
           </>
         );
         const look = `flex h-full w-full flex-col rounded-lg border bg-white pt-3 pb-2 text-left shadow-sheet transition-[border-color,box-shadow] duration-150 ${on ? 'border-primary ring-1 ring-primary' : 'border-line'}`;
-        return <li key={k.label} className="@container min-w-0">{k.filter ? <button type="button" aria-pressed={on} title={on ? 'Clear this filter' : `Show only: ${k.label.toLowerCase()}`} className={`${look} hover:border-primary`} onClick={() => url.set({ ...Object.fromEntries(keys.map((x) => [x, null])), ...(on ? {} : k.filter), page: null })}>{body}</button> : k.to ? <Link to={k.to} className={`${look} hover:border-primary`}>{body}</Link> : <div className={look}>{body}</div>}</li>;
+        return <li key={k.label} className="@container min-w-0">{k.filter ? <button type="button" aria-pressed={on} title={on ? 'Clear this filter' : `Show only: ${k.label.toLowerCase()}`} className={`${look} hover:border-primary`} onClick={() => press(k, on)}>{body}</button> : k.to ? <Link to={k.to} className={`${look} hover:border-primary`}>{body}</Link> : <div className={look}>{body}</div>}</li>;
       })}
     </ul>
   );
@@ -66,7 +79,7 @@ export function Info({ of, dark }: { of: HelpKey; dark?: boolean }) {
   const h = HELP[of];
   return (
     <Popover.Root>
-      <Popover.Trigger aria-label="About this screen" className={`inline-grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-150 ${dark ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-muted hover:bg-primary-tint hover:text-primary data-[state=open]:bg-primary-tint data-[state=open]:text-primary'}`}><InfoIcon size={18} strokeWidth={1.7} aria-hidden /></Popover.Trigger>
+      <Popover.Trigger aria-label="About this screen" className={`inline-grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-150 pointer-coarse:size-11 phone:size-11 ${dark ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-muted hover:bg-primary-tint hover:text-primary data-[state=open]:bg-primary-tint data-[state=open]:text-primary'}`}><InfoIcon size={18} strokeWidth={1.7} aria-hidden /></Popover.Trigger>
       <Popover.Portal><Popover.Content align="start" sideOffset={6} collisionPadding={12} aria-label="About this screen" className="fade-in z-50 w-[380px] max-w-[calc(100vw-24px)] rounded-lg border border-line bg-white p-5 shadow-float outline-none">
         <div className="flex items-start gap-3"><p className="flex-1 text-base font-medium">{h.purpose}</p><Popover.Close aria-label="Close" className="btn btn-icon -mt-1.5 -mr-2 size-8"><X size={15} aria-hidden /></Popover.Close></div>
         <ul className="mt-3 list-disc space-y-1.5 pl-4 text-sm text-muted marker:text-primary">{h.points.map((p) => <li key={p}>{p}</li>)}</ul>

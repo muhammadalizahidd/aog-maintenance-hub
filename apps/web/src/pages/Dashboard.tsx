@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import { DEFECT_STATUS, DUE_STATUS, PACK_STATUS, ROLES, SEVERITIES, TASK_STATUS, type Overview, type TaskStatus } from '@mp/shared';
 import { fmtDate, fmtTime, plural, useGet, useMe } from '../lib/api.ts';
 import { PackForm } from '../components/forms.tsx';
-import { Avatar, Card, Reg, SOLID } from '../components/cells.tsx';
+import { usePhone } from '../components/mobile.tsx';
+import { Avatar, Card, Item, Reg, SOLID, When } from '../components/cells.tsx';
 import { Kpis, trend } from '../components/Kpis.tsx';
 import { Badge, Bar, Loading, PageHeader, Problem, Status } from '../components/ui.tsx';
 
@@ -12,12 +13,10 @@ const None = ({ children }: { children: ReactNode }) => <p className="flex items
 const row = '-mx-2 flex items-center gap-3 border-t border-line px-2 py-2.5 text-sm transition-colors duration-150 hover:bg-primary-tint';
 
 export function DashboardPage() {
-  const { data: o, error } = useGet<Overview>('/overview'), { user, can } = useMe(), next = useGet<{ label: string; context: string; href: string }[]>('/me/next').data, [create, setCreate] = useState(false);
+  const { data: o, error } = useGet<Overview>('/overview'), { user, can } = useMe(), next = useGet<{ label: string; context: string; href: string }[]>('/me/next').data, [create, setCreate] = useState(false), phone = usePhone();
   if (error && !o) return <Problem error={error} />;
   const over = (o?.team ?? []).filter((p) => p.assigned > p.available || p.expired).length;
-  return (
-    <div className="flex flex-col gap-4 px-7 pb-7 max-md:px-4">
-      <PageHeader title="Dashboard" help="dashboard"><span className="text-sm text-muted">{o && fmtDate(o.today)}</span>{can('planning.manage') && <button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={16} aria-hidden />Create work pack</button>}</PageHeader>
+  const figures = (
       <Kpis items={[
         { label: 'Overdue', value: o?.due.overdue, note: o ? `${o.due.unplannedOverdue} not planned` : '', icon: CalendarX, tone: 'red', graph: trend('Overdue', o, 'overdue'), to: '/due?status=overdue' },
         { label: 'Due in 7 days', value: o?.due.due7, note: o ? `${o.due.due30} more in 30 days` : '', icon: CalendarClock, tone: 'amber', graph: trend('Due in 7 days', o, 'due7'), to: '/due?status=due7' },
@@ -26,6 +25,34 @@ export function DashboardPage() {
         { label: 'Open defects', value: o?.unresolved, note: o ? `${o.majorOpen} major or critical` : '', icon: Wrench, tone: 'red', graph: trend('Open defects', o, 'unresolved'), to: '/review?tab=defects&status=unresolved' },
         { label: 'Document changes', value: o?.flagged, note: 'tasks to review', icon: FileDiff, tone: 'amber', graph: trend('Document changes', o, 'flagged'), to: '/progress?flagged=1&view=table' },
       ]} />
+  );
+  const header = <PageHeader title="Dashboard" help="dashboard" create={can('planning.manage') && { label: 'Create work pack', onClick: () => setCreate(true) }} tools={<><span className="text-sm text-muted">{o && fmtDate(o.today)}</span>{can('planning.manage') && <button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={16} aria-hidden />Create work pack</button>}</>} />;
+  const signing = o && <Card title="Waiting to sign" icon={PenLine} to="/progress?status=awaiting_signoff">
+            {o.toSign.length ? <ul className="-mt-2.5 [&>li:first-child>a]:border-t-0">{o.toSign.slice(0, phone ? 3 : 6).map((k) => <li key={k.id}><Link to={`/progress?task=${k.id}`} className={row}><span className="min-w-0 flex-1"><span className="block truncate text-base">{k.title}</span><span className="text-muted">{k.packNumber}, {k.registration}{k.by && `, by ${k.by}`}</span></span></Link></li>)}</ul> : <None>Nothing is waiting for a signature.</None>}
+          </Card>;
+  // A phone starts with what this person has to do. The fleet, team and audit trail are one press away.
+  if (phone) return (
+    <div className="flex flex-col gap-3.5 px-4 pt-3.5 pb-24">
+      {header}
+      <section aria-label="Next for you" className="on-dark -mx-4 -mt-3.5 bg-primary-dark px-4 pt-2 pb-4 text-white">
+        <h2 className="text-[24px] leading-8">{next?.length ? 'Next for you' : next ? 'Nothing is waiting for you' : 'Checking what needs you…'}</h2>
+        <p className="text-sm text-white/80">{user && `${user.name}, ${ROLES[user.role].toLowerCase()}`}{o && `, ${fmtDate(o.today)}`}</p>
+        {!!next?.length && <ul className="mt-3 overflow-hidden rounded-lg bg-white text-ink">{next.map((n) => <li key={n.href + n.label} className="border-b border-line last:border-0"><Link to={n.href} className="flex min-h-14 items-center gap-3 px-4 py-2.5 active:bg-primary-tint"><span className="min-w-0 flex-1"><span className="block font-medium">{n.label}</span><span className="block text-sm text-muted">{n.context}</span></span><ArrowRight size={17} className="shrink-0 text-primary" aria-hidden /></Link></li>)}</ul>}
+      </section>
+      {figures}
+      {!o ? <Loading /> : <>
+        {o.toSign.length > 0 && signing}
+        <Card title="Open work packs" icon={ClipboardList} to="/packs?status=open">{o.livePacks.length ? <ul className="-mt-4 -mb-5">{o.livePacks.map((p) => <li key={p.id} className="-mx-4 border-b border-line last:border-0"><Link to={`/packs/${p.id}`} className="flex px-4 py-3.5 active:bg-primary-tint"><Item top={<><Reg>{p.registration}</Reg><span>{p.number}</span></>} badge={<Status of={PACK_STATUS} value={p.status} />} title={p.title}><span className="tabular-nums">{p.done} of {p.total} tasks</span><span>Ends <When date={p.plannedEnd} inline /></span></Item></Link></li>)}</ul> : <None>No work packs are open.</None>}</Card>
+        <Card title="Due forecast" icon={ChartColumn} to="/due" link="Due list"><Forecast o={o} /></Card>
+        <nav aria-label="More" className="panel overflow-hidden">{([['/aircraft', Plane, 'Fleet', `${o.fleet.length} aircraft`], ['/progress?view=team', Users, 'Team load', over ? `${over} to check` : 'All within hours'], ['/review?tab=defects', Wrench, 'Defects', `${o.unresolved} open`], ['/reports?tab=audit', Activity, 'Recent activity', `${o.changesThisWeek} this week`]] as const).map(([to, Icon, label, note]) => <Link key={to} to={to} className="flex min-h-14 items-center gap-3 border-b border-line px-4 last:border-0 active:bg-primary-tint"><Icon size={19} strokeWidth={1.7} className="shrink-0 text-primary" aria-hidden /><span className="flex-1 font-medium">{label}</span><span className="text-sm text-muted">{note}</span><ArrowRight size={16} className="shrink-0 text-primary" aria-hidden /></Link>)}</nav>
+      </>}
+      {create && <PackForm onClose={() => setCreate(false)} />}
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-4 px-7 pb-7">
+      {header}
+      {figures}
       {!o ? <Loading /> : <>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <Card title="Next for you" icon={CircleCheck}>
@@ -47,9 +74,7 @@ export function DashboardPage() {
           </div>
           <div className="flex min-w-0 flex-col gap-4">
           <Card title="Tasks by status" icon={SquareKanban} to="/progress" link="Open board"><TaskCounts o={o} /></Card>
-          <Card title="Waiting to sign" icon={PenLine} to="/progress?status=awaiting_signoff">
-            {o.toSign.length ? <ul>{o.toSign.slice(0, 6).map((k) => <li key={k.id}><Link to={`/progress?task=${k.id}`} className={row}><span className="min-w-0 flex-1"><span className="block truncate text-base">{k.title}</span><span className="text-muted">{k.packNumber}, {k.registration}{k.by && `, by ${k.by}`}</span></span></Link></li>)}</ul> : <None>Nothing is waiting for a signature.</None>}
-          </Card>
+          {signing}
           <Card title="Defects" icon={Wrench} to="/review?tab=defects" className="flex-1">
             <p className="pb-3 text-sm text-muted">{o.defects.open} open, {o.defects.rectified} to verify, {o.defects.deferred} deferred</p>
             {o.openDefects.length ? <ul>{o.openDefects.slice(0, 5).map((d) => <li key={d.id}><Link to={`/review?tab=defects&defect=${d.id}`} className={row}><span className="min-w-0 flex-1"><span className="block truncate text-base">{d.title}</span><span className="text-muted">{d.number}, {d.registration}, {SEVERITIES[d.severity as 'minor'].toLowerCase()}</span></span><Status of={DEFECT_STATUS} value={d.status} /></Link></li>)}</ul> : <None>Every defect is settled.</None>}

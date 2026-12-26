@@ -91,4 +91,5 @@ A task opens in the same panel wherever it is linked from, and its address can b
 
 - **Rules:** due calculation, permissions, release, sign-off, revision impact, QA closure, and record removal through the API.
 - **Both databases:** the same tests on PGlite and on a PostgreSQL server.
+- **Phone:** one job by touch from due item to closed pack, every screen at four phone sizes, menu, filters, photo resizing.
 - **Browser:** one job from sign-in to closure, every form, key figures, sign-in, no sideways overflow at laptop, tablet and phone sizes and automated accessibility checks.

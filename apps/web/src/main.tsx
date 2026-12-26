@@ -8,4 +8,8 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 import { queryClient } from './lib/api.ts';
 
+// How much of a phone screen the keyboard covers, so panels can keep their buttons above it.
+const view = window.visualViewport;
+view?.addEventListener('resize', () => { if (view.scale < 1.05) document.documentElement.style.setProperty('--kb', `${Math.max(0, Math.round(innerHeight - view.height))}px`); });
+
 createRoot(document.getElementById('root')!).render(<StrictMode><QueryClientProvider client={queryClient}><BrowserRouter><App /></BrowserRouter></QueryClientProvider></StrictMode>);

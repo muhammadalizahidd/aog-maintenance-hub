@@ -23,7 +23,19 @@ export const get = <T,>(p: string) => api<T>('GET', p);
 export const post = <T = any,>(p: string, b: unknown = {}) => api<T>('POST', p, b);
 /** Netlify accepts smaller files than a server of our own, so its build sets this. */
 export const MAX_UPLOAD_MB = Number(import.meta.env.VITE_MAX_UPLOAD_MB || 10);
-export async function upload(ownerType: string, ownerId: string, file: File, formType = '') {
+/** Phone cameras make large files. A photo over 1.5 MB is resized before it is sent; anything that cannot be read is sent as it is. */
+async function shrink(file: File) {
+  if (file.size < 1.5e6 || !/^image\/(jpeg|png)$/.test(file.type)) return file;
+  try {
+    const pic = await createImageBitmap(file), k = Math.min(1, 2400 / Math.max(pic.width, pic.height)), c = document.createElement('canvas');
+    c.width = Math.round(pic.width * k); c.height = Math.round(pic.height * k);
+    const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(pic, 0, 0, c.width, c.height); pic.close();
+    const out = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.86));
+    return out && out.size < file.size ? new File([out], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch { return file; }
+}
+export async function upload(ownerType: string, ownerId: string, original: File, formType = '') {
+  const file = await shrink(original);
   if (file.size > MAX_UPLOAD_MB * 1024 * 1024) throw new ApiError(413, 'too_large', `Use a file of ${MAX_UPLOAD_MB} MB or less.`);
   const f = new FormData();
   f.append('ownerType', ownerType); f.append('ownerId', ownerId); f.append('formType', formType); f.append('file', file);

@@ -100,10 +100,10 @@ function Revision() {
 }
 
 const STEPS = [
-  { key: 'plan', title: 'Plan', text: 'Choose what is due on one aircraft and turn it into a work pack. Missing details are listed before release.', alt: 'The due list, with aircraft, limits, due dates and status' },
-  { key: 'carry-out', title: 'Carry out', text: 'Assign people with the right skill. They complete steps, record hours and attach forms.', alt: 'The progress board, with tasks in columns by status' },
-  { key: 'sign', title: 'Sign', text: 'A qualified engineer reviews the evidence and signs each task in person.', alt: 'A completed task with its evidence, ready for an engineer to sign' },
-  { key: 'review', title: 'Review', text: 'QA sees every closure check, returns the pack with findings or closes it.', alt: 'A work pack with its closure checks, ready for a QA decision' },
+  { key: 'plan', title: 'Plan', text: 'Choose what is due on one aircraft and turn it into a work pack. Missing details are listed before release.', alt: 'The due list, with aircraft, limits, due dates and status', phone: 'the due list' },
+  { key: 'carry-out', title: 'Carry out', text: 'Assign people with the right skill. They complete steps, record hours and attach forms.', alt: 'The progress board, with tasks in columns by status', phone: 'the tasks for one technician' },
+  { key: 'sign', title: 'Sign', text: 'A qualified engineer reviews the evidence and signs each task in person.', alt: 'A completed task with its evidence, ready for an engineer to sign', phone: 'a completed task, ready to sign' },
+  { key: 'review', title: 'Review', text: 'QA sees every closure check, returns the pack with findings or closes it.', alt: 'A work pack with its closure checks, ready for a QA decision', phone: 'a work pack with its closure checks' },
 ];
 function Job() {
   const [at, setAt] = useState(0);
@@ -113,7 +113,8 @@ function Job() {
         <h2 className="display max-w-[13ch] text-[clamp(38px,5vw,68px)]">Follow one job, start to finish</h2>
         <div className="mt-12 grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)]">
           <ol className="border-b border-line">{STEPS.map((s, i) => <li key={s.key} className="border-t border-line"><button aria-expanded={i === at} onClick={() => setAt(i)} className={`w-full py-4 text-left serif text-[30px] leading-9 transition-colors duration-150 ${i === at ? 'text-primary' : 'text-muted hover:text-ink'}`}>{s.title}</button>{i === at && <p className="fade-in -mt-1 pb-5 text-[15px] leading-6">{s.text}</p>}</li>)}</ol>
-          <div className="overflow-hidden rounded-lg border border-line shadow-float"><img key={at} src={`/screens/${STEPS[at]!.key}.webp`} width="1920" height="1080" loading="lazy" alt={STEPS[at]!.alt} className="fade-in block h-auto w-full" /></div>
+          <div className="overflow-hidden rounded-lg border border-line shadow-float md:hidden max-md:mx-auto max-md:w-[min(300px,100%)] max-md:rounded-[26px] max-md:border-[6px] max-md:border-primary-dark"><img key={at} src={`/screens/phone-${STEPS[at]!.key}.webp`} width="780" height="1400" loading="lazy" alt={`On a phone: ${STEPS[at]!.phone}`} className="fade-in block h-auto w-full" /></div>
+          <div className="overflow-hidden rounded-lg border border-line shadow-float max-md:hidden"><img key={at} src={`/screens/${STEPS[at]!.key}.webp`} width="1920" height="1080" loading="lazy" alt={STEPS[at]!.alt} className="fade-in block h-auto w-full" /></div>
         </div>
       </div>
     </section>

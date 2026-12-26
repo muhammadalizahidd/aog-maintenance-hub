@@ -12,6 +12,7 @@ export default defineConfig({
     { name: 'story', testMatch: 'story.spec.ts', use: { baseURL: 'http://127.0.0.1:4201' } },
     { name: 'forms', testMatch: 'forms.spec.ts', use: { baseURL: 'http://127.0.0.1:4202' }, fullyParallel: true },
     { name: 'crud', testMatch: 'crud.spec.ts', use: { baseURL: 'http://127.0.0.1:4202' }, fullyParallel: true },
+    { name: 'phone', testMatch: 'phone.spec.ts', use: { baseURL: 'http://127.0.0.1:4202', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }, fullyParallel: true },
     { name: 'screens', testMatch: 'screens.spec.ts', use: { baseURL: 'http://127.0.0.1:4202' }, fullyParallel: true },
   ],
   webServer: [4201, 4202].map(server),

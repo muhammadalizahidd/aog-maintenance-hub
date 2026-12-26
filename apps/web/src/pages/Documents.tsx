@@ -5,8 +5,9 @@ import { AUTHORITIES, REVISION_STATUS, TASK_STATUS, type DocumentDetail, type Do
 import { api, fmtDate, plural, post, upload, useAct, useGet, useList, useMe, useUrl } from '../lib/api.ts';
 import { DocumentForm, FileLink, RevisionForm } from '../components/forms.tsx';
 import { Info, Kpis, useOverview, trend } from '../components/Kpis.tsx';
-import { Work } from '../components/cells.tsx';
-import { Badge, ClearFilters, Confirm, DataTable, Diff, Filter, FlagBadge, Loading, More, Page, PageHeader, Problem, SearchBox, Status, Tabs, opts, type Column } from '../components/ui.tsx';
+import { Fab, Toolbar, TopTitle, usePhone } from '../components/mobile.tsx';
+import { Item, Work } from '../components/cells.tsx';
+import { Badge, Confirm, DataTable, Diff, Filter, FlagBadge, Loading, More, Page, PageHeader, Problem, SearchBox, Status, Tabs, opts, type Column } from '../components/ui.tsx';
 
 const Authority = ({ value }: { value: 'approved' | 'planning' }) => <Badge tone={value === 'approved' ? 'primary' : 'neutral'}>{value === 'approved' ? 'Approved reference' : 'Planning only'}</Badge>;
 export function DocumentsPage() {
@@ -18,21 +19,21 @@ export function DocumentsPage() {
   ];
   return (
     <Page>
-      <PageHeader title="Documents" help="documents">{can('documents.manage') && <button className="btn btn-primary" onClick={() => setAdd(true)}><Plus size={14} aria-hidden />Add document</button>}</PageHeader>
+      <PageHeader title="Documents" help="documents" create={can('documents.manage') && { label: 'Add document', onClick: () => setAdd(true) }} tools={can('documents.manage') && <button className="btn btn-primary" onClick={() => setAdd(true)}><Plus size={14} aria-hidden />Add document</button>} />
       <Kpis items={[
         { label: 'Approved references', value: o?.documents.approved, note: 'tasks can use these', icon: BookOpenCheck, tone: 'green', graph: trend('Approved references', o, 'docs.approved'), filter: { authority: 'approved' } },
         { label: 'Planning only', value: o?.documents.planning, note: 'for information', icon: NotebookText, tone: 'primary', graph: trend('Planning only', o, 'docs.planning'), filter: { authority: 'planning' } },
         { label: 'Draft revisions', value: o?.documents.drafts, note: 'not published yet', icon: FileClock, tone: 'amber', graph: trend('Draft revisions', o, 'docs.drafts') },
         { label: 'Tasks to review', value: o?.flagged, note: 'after a revision', icon: FileDiff, tone: 'amber', graph: trend('Tasks to review', o, 'flagged'), to: '/progress?flagged=1&view=table' },
       ]} />
-      <div className="flex flex-wrap items-center gap-2"><SearchBox placeholder="Search documents" /><Filter name="authority" label="Authority" options={opts(AUTHORITIES)} /><Filter name="archived" label="Show" value={url.get('archived')} options={[{ value: 'yes', label: 'Archived' }]} /><ClearFilters keys={['q', 'authority', 'archived']} /></div>
-      <DataTable caption="Documents" rows={data?.rows} columns={columns} loading={isPending} error={error} onOpen={(d) => nav(`/documents/${d.id}`)} openLabel={(d) => d.number} empty="No documents match these filters." />
+      <Toolbar search={<SearchBox placeholder="Search documents" />} keys={['q', 'authority', 'archived']} sorts={columns}><Filter name="authority" label="Authority" options={opts(AUTHORITIES)} /><Filter name="archived" label="Show" value={url.get('archived')} options={[{ value: 'yes', label: 'Archived' }]} /></Toolbar>
+      <DataTable card={(d) => <Item top={<span className="ref truncate">{d.number}</span>} badge={<Authority value={d.authority} />} title={d.title}><span>Revision {d.revision}</span><span>{plural(d.openTasks, 'open task')}</span>{d.draftRevision && <Badge tone="amber">Draft {d.draftRevision}</Badge>}{d.openFlags > 0 && <span className="font-medium text-amber">{d.openFlags} to review</span>}</Item>} caption="Documents" rows={data?.rows} columns={columns} loading={isPending} error={error} onOpen={(d) => nav(`/documents/${d.id}`)} openLabel={(d) => d.number} empty="No documents match these filters." />
       {add && <DocumentForm onClose={() => setAdd(false)} />}
     </Page>
   );
 }
 export function DocumentPage() {
-  const { id = '' } = useParams(), url = useUrl(), nav = useNavigate(), { data: d, error } = useGet<DocumentDetail>(`/documents/${id}`), o = useOverview(), { can } = useMe(), { run, busy } = useAct();
+  const { id = '' } = useParams(), url = useUrl(), nav = useNavigate(), { data: d, error } = useGet<DocumentDetail>(`/documents/${id}`), o = useOverview(), { can } = useMe(), { run, busy } = useAct(), phone = usePhone();
   const [open, setOpen] = useState<'edit' | 'rev' | 'publish' | 'delete' | 'delRev' | null>(null), sec = url.get('section');
   const tab = url.get('tab') || 'sections';
   useEffect(() => { if (d && sec) document.getElementById(`s-${sec}`)?.scrollIntoView({ block: 'center' }); }, [!!d, sec, tab]);
@@ -40,22 +41,29 @@ export function DocumentPage() {
   if (!d) return <Loading />;
   const manage = can('documents.manage'), draft = d.revisions.find((r) => r.status === 'draft'), cur = d.revisions.find((r) => r.status === 'current'), close = () => setOpen(null), flagged = d.tasks.filter((t) => t.openFlag);
   const revId = url.get('rev'), shown = d.revisions.find((r) => r.id === revId) ?? (tab === 'compare' && draft ? draft : cur), i = shown ? d.revisions.indexOf(shown) : -1, prior = d.revisions.slice(i + 1).find((r) => r.status !== 'draft');
-  const pick = <select aria-label="Revision" className="input w-auto text-sm" value={shown?.id} onChange={(e) => url.set({ rev: e.target.value })}>{d.revisions.map((r) => <option key={r.id} value={r.id}>Revision {r.revision}, {REVISION_STATUS[r.status].label.toLowerCase()}</option>)}</select>;
-  const taskList = (list: TaskLink[]) => <ul className="divide-y divide-line">{list.map((t) => <li key={t.id + t.section} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm"><Link className="link min-w-0 flex-1" to={`/packs/${t.packId}?task=${t.id}`}>{t.title}</Link><span className="text-muted">{t.packNumber} · <span className="ref">{t.registration}</span> · {t.section}</span>{t.openFlag && <FlagBadge />}<Status of={TASK_STATUS} value={t.status} /></li>)}</ul>;
+  const pick = <select aria-label="Revision" className="input w-auto text-sm phone:w-full" value={shown?.id} onChange={(e) => url.set({ rev: e.target.value })}>{d.revisions.map((r) => <option key={r.id} value={r.id}>Revision {r.revision}, {REVISION_STATUS[r.status].label.toLowerCase()}</option>)}</select>;
+  const taskList = (list: TaskLink[]) => <ul className="divide-y divide-line">{list.map((t) => <li key={t.id + t.section} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm phone:py-3"><Link className="link min-w-0 flex-1 phone:basis-full phone:text-base" to={`/packs/${t.packId}?task=${t.id}`}>{t.title}</Link><span className="text-muted">{t.packNumber} · <span className="ref">{t.registration}</span> · {t.section}</span>{t.openFlag && <FlagBadge />}<Status of={TASK_STATUS} value={t.status} /></li>)}</ul>;
+  const menu = [{ label: 'Edit document', onSelect: () => setOpen('edit') }, { label: d.archived ? 'Restore' : 'Archive', onSelect: () => run(() => post(`/documents/${id}/archive`, { archived: !d.archived }), d.archived ? 'Document restored' : 'Document archived') }, { label: 'Delete', danger: true, onSelect: () => setOpen('delete') }];
   return (
     <Page>
+      {phone ? <>
+        <TopTitle title={d.number} back={{ to: '/documents', label: 'Back to documents' }}>{manage && <span className="ml-auto"><More dark items={menu} /></span>}</TopTitle>
+        <div><h2 className="text-[23px] leading-7">{d.title}</h2><p className="mt-2 flex flex-wrap gap-2"><Authority value={d.authority} />{d.archived && <Badge tone="amber">Archived</Badge>}</p></div>
+        {manage && !draft && !d.archived && <Fab label="Add revision" onClick={() => setOpen('rev')} />}
+      </> : (
       <header className="flex flex-wrap items-center justify-between gap-2"><div><div className="flex items-center gap-1.5"><h1 className="text-lg"><Link to="/documents" className="font-medium text-muted hover:text-primary">Documents</Link> <span className="font-medium text-muted" aria-hidden>/</span> {d.number}</h1><Info of="document" /></div><p className="mt-0.5 flex flex-wrap items-center gap-2 text-base font-medium">{d.title}<Authority value={d.authority} />{d.archived && <Badge tone="amber">Archived</Badge>}</p></div>
-        <div className="flex items-center gap-2">{manage && !draft && !d.archived && <button className="btn btn-primary" onClick={() => setOpen('rev')}><Plus size={14} aria-hidden />Add revision</button>}{manage && <More items={[{ label: 'Edit document', onSelect: () => setOpen('edit') }, { label: d.archived ? 'Restore' : 'Archive', onSelect: () => run(() => post(`/documents/${id}/archive`, { archived: !d.archived }), d.archived ? 'Document restored' : 'Document archived') }, { label: 'Delete', danger: true, onSelect: () => setOpen('delete') }]} />}</div></header>
+        <div className="flex items-center gap-2">{manage && !draft && !d.archived && <button className="btn btn-primary" onClick={() => setOpen('rev')}><Plus size={14} aria-hidden />Add revision</button>}{manage && <More items={menu} />}</div></header>
+      )}
       <Kpis items={[
         { label: 'Current revision', value: d.revision ?? 'None', note: d.effectiveDate ? `from ${fmtDate(d.effectiveDate)}` : 'not published', icon: FileText, tone: 'green', graph: trend('Current revision', o, `doc:${d.id}:revision`) },
         { label: 'Sections', value: cur?.sections.length ?? 0, note: `${cur?.sections.filter((s) => s.changed).length ?? 0} changed in this revision`, icon: BookOpenCheck, tone: 'primary', graph: trend('Sections', o, `doc:${d.id}:sections`) },
         { label: 'Open tasks', value: d.openTasks, note: 'rely on this document', icon: ListChecks, tone: 'primary', graph: trend('Open tasks', o, `doc:${d.id}:tasks`), to: '?tab=tasks' },
         { label: 'Tasks to review', value: d.openFlags, note: 'after a revision', icon: FileDiff, tone: 'amber', graph: trend('Tasks to review', o, `doc:${d.id}:flags`), to: '?tab=tasks' },
       ]} />
-      {draft && <section className="shrink-0 rounded-lg border border-amber/50 bg-amber-tint px-5 py-3.5" aria-label="Draft revision"><div className="flex flex-wrap items-center justify-between gap-2"><div className="min-w-0 flex-1"><h2 className="font-medium">Revision {draft.revision} is a draft. Publishing it will flag {plural(d.impact.length, 'open task')}.</h2><p className="text-sm">{draft.summary}</p></div>{manage && <div className="flex gap-2"><button className="btn" onClick={() => setOpen('rev')}>Edit draft</button><button className="btn" onClick={() => setOpen('delRev')}>Delete draft</button><button className="btn btn-primary" onClick={() => setOpen('publish')}>Publish revision</button></div>}</div>{d.impact.length > 0 && taskList(d.impact)}</section>}
+      {draft && <section className="shrink-0 rounded-lg border border-amber/50 bg-amber-tint px-5 py-3.5" aria-label="Draft revision"><div className="flex flex-wrap items-center justify-between gap-2"><div className="min-w-0 flex-1"><h2 className="font-medium">Revision {draft.revision} is a draft. Publishing it will flag {plural(d.impact.length, 'open task')}.</h2><p className="text-sm">{draft.summary}</p></div>{manage && <div className="flex flex-wrap gap-2 phone:w-full phone:*:flex-1"><button className="btn" onClick={() => setOpen('rev')}>Edit draft</button><button className="btn" onClick={() => setOpen('delRev')}>Delete draft</button><button className="btn btn-primary" onClick={() => setOpen('publish')}>Publish revision</button></div>}</div>{d.impact.length > 0 && taskList(d.impact)}</section>}
       {!draft && flagged.length > 0 && <section className="rounded-lg border border-amber/50 bg-amber-tint px-5 py-3.5" aria-label="Tasks to review"><h2 className="font-medium">{plural(flagged.length, 'task')} still {flagged.length === 1 ? 'needs' : 'need'} review after revision {d.revision}</h2>{taskList(flagged)}</section>}
       <Tabs value={tab} tabs={[{ value: 'sections', label: 'Sections' }, ...(d.revisions.length > 1 ? [{ value: 'compare', label: 'Compare revisions' }] : []), { value: 'tasks', label: 'Tasks using it', count: d.openTasks }]} />
-      <div className="panel scroll flex-1 px-6 py-5" tabIndex={0} role="region" aria-label="Document content">
+      <div className="panel scroll flex-1 px-6 py-5 phone:px-4" tabIndex={0} role="region" aria-label="Document content">
         {tab === 'tasks' ? (d.tasks.length ? taskList(d.tasks) : <p className="text-muted">No open tasks use this document.</p>) : !shown ? <p className="text-muted">There is no revision yet.</p> : <>
           <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">{pick}<Status of={REVISION_STATUS} value={shown.status} /><span className="text-muted">Effective {fmtDate(shown.effectiveDate)}</span>{shown.attachment ? <FileLink file={shown.attachment} canRemove={manage && shown.status !== 'superseded'} /> : manage && shown.status !== 'superseded' && <label className="btn h-8 cursor-pointer px-2 focus-within:outline-2 focus-within:outline-primary"><Upload size={13} aria-hidden />Add file<input type="file" className="sr-only" aria-label={`Add file to revision ${shown.revision}`} accept=".pdf,.png,.jpg,.jpeg" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void run(() => upload('revision', shown.id, f), `${f.name} added`); e.target.value = ''; }} /></label>}</div>
           {shown.status === 'superseded' && <p className="mb-3 rounded-md bg-amber-tint p-2 text-sm text-amber">This revision has been superseded. Do not use it for new work.</p>}

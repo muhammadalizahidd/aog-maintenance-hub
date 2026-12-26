@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Phones, upright or on their side. usePhone() in components/mobile.tsx uses the same rule. */
+@custom-variant phone { @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { @slot; } }
+
 @theme {
   --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Gilda Display', 'Figtree Variable', Georgia, serif;
@@ -37,6 +40,7 @@
   html, body, #root { height: 100%; }
   html { scroll-padding-top: 88px; }
   body { background: var(--color-bg); color: var(--color-ink); font: 400 15px/22px var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a, button, label, select, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   h1, h2 { text-wrap: balance; }
@@ -88,12 +92,33 @@
   .display { font-family: var(--font-display); font-weight: 400; font-synthesis: none; letter-spacing: -0.02em; line-height: 1.06; text-wrap: balance; }
 }
 
-/* Touch-sized controls on tablets */
-@media (pointer: coarse) { .btn, .input:not(textarea) { height: 44px; } .btn-icon { width: 44px; } }
+/* Touch-sized controls. Text of 16px stops an iPhone zooming in when a field is chosen. */
+@media (max-width: 767px), (pointer: coarse) {
+  .btn:not(.btn-lg), .input:not(textarea) { height: 44px; }
+  .btn-icon { width: 44px; }
+  .input { font-size: 16px; }
+  input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; flex-shrink: 0; }
+}
+/* The clear button in a search box, in our own ink. */
+input[type='search']::-webkit-search-cancel-button { appearance: none; width: 18px; height: 18px; cursor: pointer; background: var(--color-muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain; }
+/* The bar along the bottom of a phone, and the things that sit just above it. */
+:root { --bar: calc(60px + env(safe-area-inset-bottom)); --kb: 0px; }
+@media (max-height: 500px) and (pointer: coarse) { :root { --bar: calc(46px + env(safe-area-inset-bottom)); } }
+.above-bar { bottom: calc(var(--bar) + 14px); }
+.safe-bottom { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+/* The buttons at the foot of a panel: full width on a phone, clear of the home bar. */
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { .foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); } .foot > .btn { flex: 1 1 0; padding-inline: 10px; } }
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
+@keyframes slide-in-left { from { transform: translateX(-100%); } }
+@keyframes rise-in { from { transform: translateY(40%); opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 .slide-in { animation: slide-in 0.24s var(--ease-out); }
-.fade-in { animation: fade-in 0.14s ease-out; }
+.slide-in-left { animation: slide-in-left 0.26s var(--ease-out); }
+.rise-in { animation: rise-in 0.28s var(--ease-out); }
+@utility fade-in { animation: fade-in 0.14s ease-out; }
 @media print { @page { margin: 14mm; } body { background: #fff; } .no-print { display: none !important; } }

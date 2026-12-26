@@ -176,10 +176,23 @@ The front page headline alone goes up to 104px. Reading (17px) is for front page
 
 ## Layout
 
-- 244px sidebar, 64px top bar, 28px page margin, 16px between blocks. Below 1024px the sidebar becomes 64px of icons.
+- 244px sidebar, 64px top bar, 28px page margin, 16px between blocks. Below 1024px the sidebar is a slide-out menu behind the hamburger button.
 - Every screen runs in the same order: title with information icon and actions, key figures, filters, records.
 - Table rows are at least 56px. Long lists scroll in their panel; on a short window the page scrolls too.
 - The front page column is 1320px wide at most.
+
+## Phones
+
+A phone is up to 767px wide, or a short touch screen on its side. CSS uses the `phone:` variant and code uses `usePhone()`; both share one rule.
+
+- **Frame:** 56px lacquer top bar with hamburger or back, screen title, search and account. A fixed bottom bar has four shortcuts that depend on role. The menu holds every screen.
+- **Scrolling:** the page scrolls as one. No scroll boxes inside it. Back returns to the same place in a list.
+- **Lists:** cards, never tables. Give every `DataTable` a `card`. Key figures sit in one row that swipes sideways.
+- **Filters:** search stays visible; everything else goes in the Filters sheet, which slides up and can be dragged away.
+- **Actions:** the next action is fixed above the bottom bar, within reach of the thumb. New records use `Fab`.
+- **Tasks and forms:** full screen, one column, with the save button fixed at the bottom.
+- **Touch:** controls are at least 44px. Fields use 16px text, so iPhones do not zoom in.
+- **Photos:** `TakePhoto` opens the camera. Images over 1.5 MB are resized before upload.
 
 ## Elevation & Depth
 

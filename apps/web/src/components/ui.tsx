@@ -1,40 +1,67 @@
-import { ArrowDown, ArrowUp, Check, ChevronDown, Circle, CircleCheck, Ellipsis, TriangleAlert, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Circle, CircleCheck, Ellipsis, TriangleAlert, X } from 'lucide-react';
 import { AlertDialog, Dialog, DropdownMenu } from 'radix-ui';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Children, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Tone } from '@mp/shared';
 import { dismiss, useToasts, useUrl } from '../lib/api.ts';
 import type { HelpKey } from '../lib/help.ts';
 import { SOLID } from './cells.tsx';
 import { Info } from './Kpis.tsx';
+import { Fab, InSheet, TopTitle, usePhone } from './mobile.tsx';
 
 const TONES: Record<Tone, string> = { neutral: 'border-neutral/20 bg-neutral-tint text-neutral', primary: 'border-primary/25 bg-primary-tint text-primary', red: 'border-red/25 bg-red-tint text-red', amber: 'border-amber/30 bg-amber-tint text-amber', green: 'border-green/25 bg-green-tint text-green' };
 export const Badge = ({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) => <span className={`inline-flex h-[26px] items-center font-sans tracking-normal gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap ${TONES[tone]}`}><span aria-hidden className={`size-1.5 rounded-full ${SOLID[tone].split(' ')[0]}`} />{children}</span>;
 export const Status = ({ of, value }: { of: Record<string, { label: string; tone: Tone }>; value: string }) => <Badge tone={of[value]?.tone}>{of[value]?.label ?? value}</Badge>;
 export const FlagBadge = () => <Badge tone="amber">Needs review</Badge>;
 
-export function PageHeader({ title, help, note, children }: { title: ReactNode; help: HelpKey; note?: ReactNode; children?: ReactNode }) {
+/** `tools` are buttons for a computer. On a phone, `create` becomes the button above the bottom bar and `more` the menu beside the title. */
+export function PageHeader({ title, help, note, children, tools, create, more = [] }: { title: ReactNode; help: HelpKey; note?: ReactNode; children?: ReactNode; tools?: ReactNode; create?: { label: string; onClick: () => void } | false; more?: MenuItem[] }) {
+  if (usePhone()) return (
+    <>
+      <TopTitle title={title}><Info of={help} dark /><span className="ml-auto"><More dark label="More for this screen" items={more} /></span></TopTitle>
+      {(note || Children.toArray(children).length > 0) && <div className="flex flex-col gap-2">{note && <p className="text-sm text-muted">{note}</p>}{children}</div>}
+      {create && <Fab {...create} />}
+    </>
+  );
   return (
     <header className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <div className="flex min-w-0 flex-wrap items-center gap-x-1.5"><h1 className="text-lg">{title}</h1><Info of={help} />{note && <p className="ml-2 text-sm text-muted">{note}</p>}</div>
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
+      <div className="flex flex-wrap items-center gap-2">{children}{tools}</div>
     </header>
   );
 }
 /** Page frame: the content area scrolls. On a short window the whole page scrolls too, so the area never gets too small. */
-export const Page = ({ children }: { children: ReactNode }) => <div className="flex h-full min-h-[700px] flex-col gap-4 px-7 pb-5 max-md:min-h-[860px] max-md:px-4">{children}</div>;
+export const Page = ({ children }: { children: ReactNode }) => <div className="flex h-full min-h-[700px] flex-col gap-4 px-7 pb-5 phone:h-auto phone:min-h-0 phone:gap-3.5 phone:px-4 phone:pt-3.5 phone:pb-24">{children}</div>;
 
 export interface Column<T> { key: string; label: string; render?: (r: T) => ReactNode; sort?: boolean; right?: boolean; className?: string }
 interface TableProps<T> {
   rows?: T[]; columns: Column<T>[]; loading?: boolean; error?: Error | null; onOpen?: (r: T) => void; openLabel?: (r: T) => string; empty: ReactNode; caption: string;
-  selected?: Set<string>; onSelect?: (s: Set<string>) => void; selectable?: (r: T) => string | null; activeId?: string; sortable?: boolean; /** Washes a row that needs attention. */ alert?: (r: T) => boolean;
+  selected?: Set<string>; onSelect?: (s: Set<string>) => void; selectable?: (r: T) => string | null; activeId?: string; sortable?: boolean; /** Washes a row that needs attention. */ alert?: (r: T) => boolean; /** What a phone shows for each row, in place of the columns. */ card: (r: T) => ReactNode;
 }
 /** A long list draws this many rows at a time, so it stays quick. */
 const STEP = 100;
-export function DataTable<T extends { id: string }>({ rows, columns, loading, error, onOpen, openLabel, empty, caption, selected, onSelect, selectable, activeId, sortable = true, alert }: TableProps<T>) {
+export function DataTable<T extends { id: string }>({ rows, columns, loading, error, onOpen, openLabel, empty, caption, selected, onSelect, selectable, activeId, sortable = true, alert, card }: TableProps<T>) {
   const url = useUrl(), sort = url.get('sort'), dir = url.get('dir'), [limit, setLimit] = useState(STEP), shown = rows?.slice(0, limit);
   const free = shown?.filter((r) => !selectable?.(r)) ?? [];
   const toggle = (id: string) => { const n = new Set(selected); if (!n.delete(id)) n.add(id); onSelect!(n); };
+  const phone = usePhone(), menu = columns.find((c) => c.key === 'm');
+  const more = rows && rows.length > limit && <div className="flex items-center justify-center gap-3 px-4 py-4 text-sm"><span className="text-muted tabular-nums">Showing {limit} of {rows.length}</span><button className="btn" onClick={() => setLimit(limit + STEP)}>Show {Math.min(STEP, rows.length - limit)} more</button></div>;
+  const state = <>{loading && !rows && <Loading />}{error && !rows && <Problem error={error} />}{rows && !rows.length && <div className="px-4 py-14 text-center text-muted">{empty}</div>}</>;
+  if (phone) return (
+    <section aria-label={caption} className="panel overflow-hidden">
+      <ul>{shown?.map((r) => {
+        const off = selectable?.(r), look = 'flex min-w-0 flex-1 py-3.5 text-left', on = selected?.has(r.id) || activeId === r.id;
+        return (
+          <li key={r.id} className={`flex items-stretch border-b border-line pl-4 last:border-0 ${menu ? '' : 'pr-4'} ${on ? 'bg-primary-tint' : alert?.(r) ? 'bg-red-tint/60' : ''} ${onOpen ? 'has-[>button:active]:bg-primary-tint' : ''}`}>
+            {onSelect && <label className="-ml-4 grid w-13 shrink-0 place-items-center"><input type="checkbox" className="accent-primary disabled:opacity-35" aria-label={`Select ${openLabel?.(r) ?? r.id}`} disabled={!!off} checked={selected!.has(r.id)} onChange={() => toggle(r.id)} /></label>}
+            {onOpen ? <button className={look} onClick={() => onOpen(r)}>{card(r)}</button> : <div className={look}>{card(r)}</div>}
+            {menu && <span className="shrink-0 self-start pt-1">{menu.render!(r)}</span>}
+          </li>
+        );
+      })}</ul>
+      {more}{state}
+    </section>
+  );
   return (
     <div className="panel scroll flex-1" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full border-separate border-spacing-0 text-sm">
@@ -59,30 +86,28 @@ export function DataTable<T extends { id: string }>({ rows, columns, loading, er
           })}
         </tbody>
       </table>
-      {rows && rows.length > limit && <div className="flex items-center justify-center gap-3 px-4 py-4 text-sm"><span className="text-muted tabular-nums">Showing {limit} of {rows.length}</span><button className="btn" onClick={() => setLimit(limit + STEP)}>Show {Math.min(STEP, rows.length - limit)} more</button></div>}
-      {loading && !rows && <Loading />}
-      {error && !rows && <Problem error={error} />}
-      {rows && !rows.length && <div className="px-4 py-14 text-center text-muted">{empty}</div>}
+      {more}{state}
     </div>
   );
 }
-export const Loading = () => <div role="status" className="p-4"><span className="sr-only">Loading</span>{[80, 60, 70].map((w) => <div key={w} className="mb-3 h-3.5 animate-pulse rounded bg-neutral-tint" style={{ width: `${w}%` }} />)}</div>;
+export const Loading = () => <div role="status" className="p-4"><span className="sr-only">Loading</span>{(usePhone() ? [80, 60, 70, 85, 55, 75, 65, 80] : [80, 60, 70]).map((w, i) => <div key={i} className="mb-3 h-3.5 animate-pulse rounded bg-neutral-tint phone:h-4 phone:even:mb-7" style={{ width: `${w}%` }} />)}</div>;
 export const Problem = ({ error }: { error: Error }) => <div role="alert" className="p-6 text-center"><p className="serif text-md">This could not be loaded</p><p className="mt-1 text-muted">{error.message}</p></div>;
 
 export function Filter({ name, label, options, value, onChange }: { name: string; label: string; options: { value: string; label: string }[]; value?: string; onChange?: (v: string) => void }) {
-  const url = useUrl();
-  return (
-    <select aria-label={label} className="input w-auto max-w-44 text-sm font-medium" value={value ?? url.get(name)} onChange={(e) => (onChange ? onChange(e.target.value) : url.set({ [name]: e.target.value }))}>
-      <option value="">{label}: all</option>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+  const url = useUrl(), sheet = useContext(InSheet), id = useId();
+  const pick = (
+    <select id={id} aria-label={label} className={`input text-sm font-medium ${sheet ? '' : 'w-auto max-w-44'}`} value={value ?? url.get(name)} onChange={(e) => (onChange ? onChange(e.target.value) : url.set({ [name]: e.target.value }))}>
+      <option value="">{sheet ? 'All' : `${label}: all`}</option>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   );
+  return sheet ? <div><label htmlFor={id} className="label mb-1.5 block text-ink">{label}</label>{pick}</div> : pick;
 }
 export const opts = (o: Record<string, string | { label: string }>) => Object.entries(o).map(([value, l]) => ({ value, label: typeof l === 'string' ? l : l.label }));
 export function SearchBox({ placeholder }: { placeholder: string }) {
   const url = useUrl(), q = url.get('q'), [v, setV] = useState(q);
   useEffect(() => setV(q), [q]);
   useEffect(() => { if (v === q) return; const t = setTimeout(() => url.set({ q: v }), 250); return () => clearTimeout(t); }, [v]);
-  return <input type="search" aria-label={placeholder} placeholder={placeholder} className="input w-60 text-sm" value={v} onChange={(e) => setV(e.target.value)} />;
+  return <input type="search" aria-label={placeholder} placeholder={placeholder} className="input w-60 text-sm phone:w-full" value={v} onChange={(e) => setV(e.target.value)} />;
 }
 export function ClearFilters({ keys }: { keys: string[] }) {
   const url = useUrl();
@@ -90,21 +115,25 @@ export function ClearFilters({ keys }: { keys: string[] }) {
 }
 export function Tabs({ tabs, value }: { tabs: { value: string; label: string; count?: number }[]; value: string }) {
   return (
-    <nav className="flex gap-6 border-b border-line" aria-label="Sections of this page">
-      {tabs.map((t) => <Link key={t.value} to={`?tab=${t.value}`} aria-current={t.value === value ? 'page' : undefined} className={`-mb-px flex h-11 items-center gap-2 border-b-2 text-base font-medium ${t.value === value ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink'}`}>{t.label}{!!t.count && <span className="rounded-full bg-primary px-2 text-xs text-white tabular-nums">{t.count}</span>}</Link>)}
+    <nav className="no-bar flex gap-6 border-b border-line phone:-mx-4 phone:overflow-x-auto phone:overflow-y-hidden phone:px-4" aria-label="Sections of this page">
+      {tabs.map((t) => <Link key={t.value} to={`?tab=${t.value}`} aria-current={t.value === value ? 'page' : undefined} className={`-mb-px flex h-11 shrink-0 items-center gap-2 border-b-2 whitespace-nowrap text-base font-medium ${t.value === value ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink'}`}>{t.label}{!!t.count && <span className="rounded-full bg-primary px-2 text-xs text-white tabular-nums">{t.count}</span>}</Link>)}
     </nav>
   );
 }
 
-export function Drawer({ title, description, onClose, children, width = 520 }: { title: ReactNode; description?: ReactNode; onClose: () => void; children: ReactNode; width?: number }) {
+/** `extra` sits beside the title. A phone shows the whole panel full screen, above the keyboard. */
+export function Drawer({ title, description, onClose, children, extra, width = 520 }: { title: ReactNode; description?: ReactNode; onClose: () => void; children: ReactNode; extra?: ReactNode; width?: number }) {
+  const phone = usePhone();
   return (
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-primary-dark/45" />
-        <Dialog.Content className="slide-in fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-white shadow-float outline-none md:inset-y-2.5 md:right-2.5 md:rounded-lg" style={{ maxWidth: width }} onInteractOutside={(e) => { /* A link in a confirmation must not count as closing the panel. */ if ((e.detail.originalEvent.target as HTMLElement | null)?.closest?.('[data-toasts]')) e.preventDefault(); }} {...(!description && { 'aria-describedby': undefined })}>
-          <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
-            <div className="min-w-0"><Dialog.Title className="serif text-md">{title}</Dialog.Title>{description && <Dialog.Description className="text-sm text-muted">{description}</Dialog.Description>}</div>
-            <Dialog.Close className="btn btn-icon -mr-1.5" aria-label="Close"><X size={16} aria-hidden /></Dialog.Close>
+        <Dialog.Content className="slide-in fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-white shadow-float outline-none md:inset-y-2.5 md:right-2.5 md:rounded-lg phone:inset-y-0 phone:right-0 phone:rounded-none" style={phone ? { bottom: 'var(--kb)' } : { maxWidth: width }} onInteractOutside={(e) => { /* A link in a confirmation must not count as closing the panel. */ if ((e.detail.originalEvent.target as HTMLElement | null)?.closest?.('[data-toasts]')) e.preventDefault(); }} {...(!description && { 'aria-describedby': undefined })}>
+          <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4 phone:items-center phone:gap-1 phone:px-2 phone:pt-[calc(6px+env(safe-area-inset-top))] phone:pb-1.5">
+            {phone && <Dialog.Close className="btn btn-icon" aria-label="Close"><ArrowLeft size={20} aria-hidden /></Dialog.Close>}
+            <div className="min-w-0 phone:flex-1 phone:py-1"><Dialog.Title className="serif text-md phone:text-[19px] phone:leading-6">{title}</Dialog.Title>{description && <Dialog.Description className="text-sm text-muted">{description}</Dialog.Description>}</div>
+            {extra}
+            {!phone && <Dialog.Close className="btn btn-icon -mr-1.5" aria-label="Close"><X size={16} aria-hidden /></Dialog.Close>}
           </div>
           {children}
         </Dialog.Content>
@@ -120,7 +149,7 @@ export function Confirm({ title, children, action, danger, onConfirm, onClose, b
         <AlertDialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100vw-32px))] -translate-1/2 rounded-lg bg-white p-6 shadow-float outline-none">
           <AlertDialog.Title className="serif text-md">{title}</AlertDialog.Title>
           <AlertDialog.Description asChild><div className="mt-1.5 text-muted">{children}</div></AlertDialog.Description>
-          <div className="mt-6 flex justify-end gap-2"><AlertDialog.Cancel className="btn">Keep as is</AlertDialog.Cancel><button className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy} onClick={onConfirm}>{action}</button></div>
+          <div className="mt-6 flex justify-end gap-2 phone:flex-col-reverse"><AlertDialog.Cancel className="btn">Keep as is</AlertDialog.Cancel><button className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy} onClick={onConfirm}>{action}</button></div>
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>
@@ -134,7 +163,7 @@ export function More({ items, label = 'More actions', dark }: { items: MenuItem[
     <DropdownMenu.Root>
       <DropdownMenu.Trigger className={`btn btn-icon ${dark ? 'text-white hover:bg-white/10 hover:text-white' : ''}`} aria-label={label}><Ellipsis size={16} aria-hidden /></DropdownMenu.Trigger>
       <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={4} className="fade-in z-50 min-w-48 rounded-[12px] border border-line bg-white p-1.5 shadow-float">
-        {shown.map((i) => <DropdownMenu.Item key={i.label} onSelect={i.onSelect} className={`flex h-10 cursor-pointer items-center rounded-[7px] px-3 text-sm font-medium outline-none data-highlighted:bg-primary-tint ${i.danger ? 'text-red' : ''}`}>{i.label}</DropdownMenu.Item>)}
+        {shown.map((i) => <DropdownMenu.Item key={i.label} onSelect={i.onSelect} className={`flex h-10 cursor-pointer items-center rounded-[7px] px-3 text-sm font-medium outline-none data-highlighted:bg-primary-tint phone:h-12 phone:text-base ${i.danger ? 'text-red' : ''}`}>{i.label}</DropdownMenu.Item>)}
       </DropdownMenu.Content></DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
@@ -142,7 +171,7 @@ export function More({ items, label = 'More actions', dark }: { items: MenuItem[
 export function Toaster() {
   const list = useToasts(), nav = useNavigate();
   return (
-    <div aria-live="polite" data-toasts onPointerDown={(e) => e.stopPropagation() /* Radix acts on an outside press after the click, when the toast is already gone. */} className="no-print pointer-events-none fixed bottom-4 left-4 z-[60] flex w-[min(440px,calc(100vw-32px))] flex-col lg:left-65 gap-2">
+    <div aria-live="polite" data-toasts onPointerDown={(e) => e.stopPropagation() /* Radix acts on an outside press after the click, when the toast is already gone. */} className="no-print pointer-events-none fixed bottom-4 left-4 z-[60] flex w-[min(440px,calc(100vw-32px))] flex-col lg:left-65 gap-2 phone:bottom-[calc(var(--bar)+10px)]">
       {list.map((t) => (
         <div key={t.id} role={t.bad ? 'alert' : undefined} className={`fade-in pointer-events-auto flex items-center gap-3 rounded-[12px] py-3 pr-2.5 pl-4 text-sm font-medium text-white shadow-float ${t.bad ? 'bg-red' : 'bg-ink'}`}>
           {t.bad ? <TriangleAlert size={15} className="shrink-0" aria-hidden /> : <Check size={15} className="shrink-0" aria-hidden />}<span className="flex-1">{t.text}</span>
@@ -161,7 +190,7 @@ export function Bar({ value, max, label }: { value: number; max: number; label: 
   return <span role="img" aria-label={label} className="inline-block h-2 w-20 overflow-hidden rounded-full bg-neutral/15 align-middle"><span className={`block h-full rounded-full ${max && value >= max ? 'bg-green' : 'bg-primary'}`} style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }} /></span>;
 }
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return <section className="border-b border-line px-6 py-5 last:border-0"><div className="mb-2 flex min-h-6 items-center justify-between gap-2"><h3 className="text-base font-medium">{title}</h3>{action}</div>{children}</section>;
+  return <section className="border-b border-line px-6 py-5 last:border-0 phone:px-4"><div className="mb-2 flex min-h-6 items-center justify-between gap-2"><h3 className="text-base font-medium">{title}</h3>{action}</div>{children}</section>;
 }
 export const Chevron = () => <ChevronDown size={14} aria-hidden />;
 /** Word-level comparison of two procedure texts. */

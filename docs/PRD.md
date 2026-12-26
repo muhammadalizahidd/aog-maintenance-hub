@@ -357,7 +357,7 @@ Use sentence case throughout and tabular figures in number columns.
 - Long tables scroll inside their own area with a fixed header. The page itself does not scroll sideways.
 - Create and edit forms open in a 520px side panel with a two-column layout and a fixed action bar. Dialogs are reserved for sign-in, confirmation and signing.
 - On wide screens, tables expand while forms and reading text keep a comfortable width.
-- At tablet width (768px), the sidebar collapses to icons and task controls grow to 44px. Phones are readable but not a target for this version.
+- Below 1024px, the sidebar becomes a slide-out menu. Phones are supported on every screen, with controls of at least 44px; see Phones in DESIGN.md.
 
 ### Interaction
 
