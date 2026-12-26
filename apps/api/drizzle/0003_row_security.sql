@@ -1,0 +1,20 @@
+ALTER TABLE "aircraft" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "assistant_drafts" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "attachments" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "audit_events" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "daily_figures" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "defects" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "document_revisions" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "document_sections" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "documents" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "due_items" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "handovers" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "qa_reviews" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "revision_flags" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "signatures" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "task_entries" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "task_references" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "task_templates" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "tasks" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "work_packs" ENABLE ROW LEVEL SECURITY;

@@ -1,0 +1,35 @@
+# The website is served as files. Everything under /api goes to netlify/functions/api.mjs, which runs the server.
+[build]
+  command = "npm run build:netlify"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_MAX_UPLOAD_MB = "4"
+
+# Only a production release may change the database. Previews just build the website.
+[context.production]
+  command = "npm run db:setup && npm run build:netlify"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Every other address opens the app, which shows the right screen.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

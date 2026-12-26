@@ -1,0 +1,33 @@
+{
+  "name": "maintenance-planning-assistant",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm run dev -w @mp/api\" \"npm run dev -w @mp/web\"",
+    "build": "npm run build -w @mp/web",
+    "start": "npm run start -w @mp/api",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p netlify",
+    "test": "npm run test -w @mp/api",
+    "test:e2e": "playwright test",
+    "db:generate": "npm run db:generate -w @mp/api",
+    "supabase:copy": "npm run supabase:copy -w @mp/api --",
+    "supabase:check": "npm run supabase:check -w @mp/api",
+    "db:setup": "npm run db:setup -w @mp/api",
+    "build:netlify": "npm run build && node netlify/build.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Gilda Display', 'Figtree Variable', Georgia, serif;
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-bg: #f4f6f2;
+  --color-ink: #13201a;
+  --color-muted: #55625b;
+  --color-line: #dce2db;
+  --color-control: #7f8c85;
+  --color-primary: #1b4d3b;
+  --color-primary-dark: #10352a;
+  --color-primary-tint: #e4ede6;
+  /* Champagne. Gold on dark surfaces, gold-ink for small icons on white. Never a status. */
+  --color-gold: #dcc08a;
+  --color-gold-ink: #94743a;
+  --color-red: #a3202c;      --color-red-tint: #fcebea;      --color-red-mark: #cb3a45;
+  --color-amber: #96480a;    --color-amber-tint: #fdeedb;    --color-amber-mark: #df8a2b;
+  --color-green: #1a6b40;    --color-green-tint: #e0f2e6;    --color-green-mark: #2a9a5e;
+  --color-neutral: #56635c;  --color-neutral-tint: #ecf0ec;
+  --text-xs: 13px;   --text-xs--line-height: 18px;
+  --text-sm: 14px;   --text-sm--line-height: 20px;
+  --text-base: 15px; --text-base--line-height: 22px;
+  --text-md: 20px;   --text-md--line-height: 27px;
+  --text-lg: 34px;   --text-lg--line-height: 40px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-xl: 24px;
+  --shadow-sheet: 0 1px 2px rgb(16 53 42 / 0.06), 0 12px 30px -16px rgb(16 53 42 / 0.3);
+  --shadow-float: 0 2px 6px rgb(16 53 42 / 0.1), 0 24px 56px -16px rgb(16 53 42 / 0.42);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  html { scroll-padding-top: 88px; }
+  body { background: var(--color-bg); color: var(--color-ink); font: 400 15px/22px var(--font-sans); -webkit-font-smoothing: antialiased; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  h1, h2 { text-wrap: balance; }
+  /* Gilda Display has one weight, so headings never ask for a bolder one. */
+  h1, h2 { font-family: var(--font-display); font-weight: 400; font-synthesis: none; }
+  h1 { letter-spacing: -0.012em; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-primary); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: #fff; }
+  a { color: inherit; }
+  input, textarea { caret-color: var(--color-primary); }
+}
+
+@layer components {
+  .btn { @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-line bg-white px-4 text-sm font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:border-control hover:bg-bg active:bg-neutral-tint disabled:opacity-55; }
+  /* Deep green lacquer with a soft light: the frame, page bands and table headings. */
+  .lacquer { background-color: #10352a; background-image: radial-gradient(90% 70% at 88% 0%, rgb(58 128 99 / 0.5), transparent 70%), linear-gradient(165deg, #164235 0%, #0e3026 48%, #0a251d 100%); }
+  .lacquer-bar { background-color: #143d30; background-image: linear-gradient(var(--color-gold), var(--color-gold)), linear-gradient(180deg, #1a4a3a, #123a2d); background-size: 100% 1px, 100% 100%; background-position: 0 100%, 0 0; background-repeat: no-repeat; }
+  /* Champagne: one large band on the front page. */
+  .champagne { background-color: #e3cd9f; background-image: radial-gradient(70% 120% at 78% 30%, #f8efd9, transparent 70%), linear-gradient(120deg, #ead9b4, #d8bd85); }
+  .btn-primary { @apply border-primary-dark text-white; background: linear-gradient(180deg, #23604a, #174434); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(16 53 42 / 0.25); }
+  .btn-primary:hover { @apply border-primary-dark; background: linear-gradient(180deg, #1b4d3b, #10352a); }
+  .btn-primary:active { background: #10352a; }
+  .btn-invert { @apply border-gold text-primary-dark; background: linear-gradient(180deg, #ecd9ae, #d6b87d); }
+  .btn-invert:hover { border-color: #f1e2bf; background: linear-gradient(180deg, #f4e7c8, #e0c690); }
+  .btn-invert:active { background: #d6b87d; }
+  .btn-ghost { @apply border-white/40 bg-transparent text-white hover:border-white hover:bg-white/10 active:bg-white/15; }
+  .btn-danger { @apply border-red bg-red text-white hover:border-red hover:bg-red; }
+  .btn-quiet { @apply border-transparent bg-transparent text-primary hover:border-transparent hover:bg-primary-tint; }
+  .btn-icon { @apply w-10 border-transparent bg-transparent px-0 text-muted hover:border-transparent hover:bg-neutral-tint hover:text-ink; }
+  .btn-lg { @apply h-13 gap-2.5 rounded-[12px] px-6 text-[15px]; }
+  .input { @apply h-10 w-full min-w-0 rounded-md border border-control bg-white px-3 text-base text-ink transition-colors duration-150 placeholder:text-muted hover:border-muted focus:border-primary focus:outline-1 focus:outline-primary focus:outline-offset-0 disabled:bg-neutral-tint; }
+  select.input { appearance: none; padding-right: 32px; text-overflow: ellipsis; background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355625b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  textarea.input { @apply h-auto py-2; }
+  .input[aria-invalid='true'] { @apply border-red; }
+  td .btn-icon { height: 36px; }
+  .panel { @apply rounded-lg border border-line bg-white shadow-sheet; }
+  .link { @apply font-medium text-primary-dark underline decoration-control/70 underline-offset-3 hover:decoration-primary-dark; }
+  .ref { font-variant-numeric: tabular-nums; }
+  td .ref { @apply whitespace-nowrap; }
+  .scroll { @apply min-h-0 overflow-auto; scrollbar-width: thin; scrollbar-color: var(--color-control) transparent; }
+  .label { @apply text-xs font-medium text-muted; }
+  /* A ruled form, like the header block of a maintenance record. */
+  .record { @apply grid overflow-hidden rounded-md border border-control/60 bg-white; }
+  .record > * { @apply -mr-px -mb-px border-r border-b border-control/40 px-3.5 py-2.5; }
+  .record dd { @apply font-medium; }
+  .serif { font-family: var(--font-display); font-weight: 400; font-synthesis: none; font-variant-numeric: lining-nums; }
+  .display { font-family: var(--font-display); font-weight: 400; font-synthesis: none; letter-spacing: -0.02em; line-height: 1.06; text-wrap: balance; }
+}
+
+/* Touch-sized controls on tablets */
+@media (pointer: coarse) { .btn, .input:not(textarea) { height: 44px; } .btn-icon { width: 44px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+.slide-in { animation: slide-in 0.24s var(--ease-out); }
+.fade-in { animation: fade-in 0.14s ease-out; }
+@media print { @page { margin: 14mm; } body { background: #fff; } .no-print { display: none !important; } }

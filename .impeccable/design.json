@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T00:00:00Z",
+  "title": "Design System: Maintenance planning",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Racing green",
+        "canonical": "#1b4d3b",
+        "tonalRamp": [
+          "#0a251d",
+          "#10352a",
+          "#1b4d3b",
+          "#2c5f4c",
+          "#56635c",
+          "#7f8c85",
+          "#dce2db",
+          "#e4ede6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Front page headings only."
+      },
+      "headline": {
+        "displayName": "Page title",
+        "purpose": "One per working screen."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 1px 2px rgb(16 53 42 / 0.06), 0 12px 30px -16px rgb(16 53 42 / 0.3)",
+        "purpose": "Panels"
+      },
+      {
+        "name": "float",
+        "value": "0 2px 6px rgb(16 53 42 / 0.1), 0 24px 56px -16px rgb(16 53 42 / 0.42)",
+        "purpose": "Menus, side panels and dialogs"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Side panels (240ms) and the revision highlight (500ms)"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a view.",
+      "html": "<button class=\"ds-primary\">Release pack</button>",
+      "css": ".ds-primary{height:40px;padding:0 16px;border:0;border-radius:9px;background:linear-gradient(180deg,#23604a,#174434);color:#fff;font:500 14px 'Figtree Variable',sans-serif;transition:background .15s}.ds-primary:hover,.ds-primary:active{background:#10352a}.ds-primary:focus-visible{outline:2px solid #1b4d3b;outline-offset:2px}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Secondary actions.",
+      "html": "<button class=\"ds-btn\">Export</button>",
+      "css": ".ds-btn{height:40px;padding:0 16px;border:1px solid #dce2db;border-radius:9px;background:#fff;color:#13201a;font:500 14px 'Figtree Variable',sans-serif}.ds-btn:hover{border-color:#7f8c85;background:#f4f6f2}.ds-btn:active{background:#ecf0ec}.ds-btn:focus-visible{outline:2px solid #1b4d3b;outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search due items\">",
+      "css": ".ds-input{height:40px;padding:0 12px;border:1px solid #7f8c85;border-radius:9px;background:#fff;color:#13201a;font:400 15px 'Figtree Variable',sans-serif}.ds-input:hover{border-color:#55625b}.ds-input:focus-visible{border-color:#1b4d3b;outline:1px solid #1b4d3b}"
+    },
+    {
+      "name": "Needs review badge",
+      "kind": "chip",
+      "description": "A person needs to look at this.",
+      "html": "<span class=\"ds-badge\">Needs review</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;height:24px;padding:0 8px;border:1px solid rgb(150 72 10/.3);border-radius:999px;background:#fdeedb;color:#96480a;font:500 13px 'Figtree Variable',sans-serif}"
+    },
+    {
+      "name": "Record block",
+      "kind": "custom",
+      "description": "Ruled facts about a record.",
+      "html": "<dl class=\"ds-record\"><div><dt>Skill</dt><dd>Mechanical</dd></div><div><dt>Shift</dt><dd>Early</dd></div></dl>",
+      "css": ".ds-record{display:grid;grid-template-columns:1fr 1fr;margin:0;overflow:hidden;border:1px solid rgb(127 140 133/.6);border-radius:9px;background:#fff;font:400 14px 'Figtree Variable',sans-serif;color:#13201a}.ds-record>div{padding:8px 12px;border-right:1px solid rgb(127 140 133/.4);margin-right:-1px}.ds-record dt{font-size:13px;color:#55625b}.ds-record dd{margin:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The private cabin",
+    "overview": "British racing green lacquer, champagne fittings and clean white sheets: the colours of a private jet cabin. The people who buy this already own fine things, so the product should feel like one of them. Colour is rich in the frame and calm where the work happens.",
+    "keyCharacteristics": [
+      "Green lacquer for the frame, work pack header, table headings and front page",
+      "Champagne for the current place, the main action on green, and one large band on the front page",
+      "One look for every card, with a 30-day line under the number",
+      "Three status colours and no others",
+      "One primary action in each view"
+    ],
+    "rules": [
+      {
+        "name": "The Status Rule",
+        "body": "Red, amber and bright green mean status. They are never decoration. Champagne never means status.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do give each view one primary action.",
+      "Do put `on-dark` on lacquer areas so the focus ring turns white.",
+      "Do colour a card line by the status of the figure.",
+      "Do keep the aircraft parts in the livery, with real materials left alone: black tyres, steel fittings. Give each part the paint that stands out on its background.",
+      "Do re-render them from `apps/web/art` when they need to change."
+    ],
+    "donts": [
+      "Don't use blue, teal or purple, or let the green drift towards them.",
+      "Don't use champagne for text on white, or for a status.",
+      "Don't give cards, avatars or icon tiles different colours.",
+      "Don't use the same aircraft part twice on the front page.",
+      "Don't use mono type, or any weight above medium.",
+      "Don't imply approval, certification or release to service in copy or imagery."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "30f4a965f496e350c1a2b0b9a4d83baa1f81c4ce01a87dd9deca2287fbfbcf9e"
+  }
+}

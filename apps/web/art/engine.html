@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Turbofan engine, seen from the front.
+import { T, mat, studio, turn, smooth, blade } from './kit.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W = 1700, H = 1700, { G, add, shoot } = studio(W, H), P = Math.PI;
+// Cowl: champagne lip, ivory barrel with a wide green band between champagne lines, then the fan nozzle
+add(turn(smooth([[1.03, .86], [1.035, 1.02], [1.07, 1.1], [1.125, 1.09], [1.17, 1.0], [1.2, .86]])), mat.gold);
+const outer = smooth([[1.2, .86], [1.255, .5], [1.285, 0], [1.27, -.55], [1.19, -1.15], [1.05, -1.72]], 160), part = (a, b) => turn(outer.filter(([, z]) => z <= a + .012 && z >= b - .012));
+add(part(.86, .22), mat.ivory); add(part(.22, .16), mat.gold); add(part(.16, -.56), mat.green); add(part(-.56, -.62), mat.gold); add(part(-.62, -1.72), mat.ivory);
+for (const z of [.84, -1.2]) { const R = outer.reduce((a, b) => Math.abs(b[1] - z) < Math.abs(a[1] - z) ? b : a)[0]; add(new T.TorusGeometry(R + .001, .005, 8, 200), mat.dark, [0, 0, z]); }
+add(turn([[1.05, -1.72], [1.02, -1.7], [1.0, -1.2]]), mat.steel);
+// Intake wall and the fan case behind it
+add(turn(smooth([[1.03, .86], [1.0, .62], [.995, .3], [1.0, .12]])), mat.liner); add(turn([[1.0, .12], [1.0, -.5]]), mat.dark);
+for (const z of [.7, .47, .24]) add(new T.TorusGeometry(.997, .005, 8, 200), mat.steel, [0, 0, z]);
+for (let i = 0; i < 48; i++) { const a = i / 48 * P * 2; add(new T.SphereGeometry(.011, 12, 8), mat.steel, [Math.cos(a) * .992, Math.sin(a) * .992, .16]); }
+// Fan
+const fan = new T.Group(); G.add(fan);
+const fb = blade({ r0: .3, r1: .985, chord: (u) => .23 + .3 * u - .1 * u * u, twist: (u) => .55 + .62 * u, sweep: (u) => -.13 * Math.sin(P * u * .9) + .1 * u * u, lean: (u) => .05 * u, thick: (u) => .1 - .062 * u });
+for (let i = 0; i < 20; i++) add(fb, mat.bronze, [0, 0, -.12], [0, 0, i / 20 * P * 2], fan);
+add(new T.CircleGeometry(1, 128), mat.black, [0, 0, -.5]);
+// Spinner with its champagne spiral
+const sp = smooth([[0, .5], [.06, .485], [.17, .36], [.27, .16], [.325, -.06]], 80), rad = (t) => { const k = t * (sp.length - 1), i = Math.min(sp.length - 2, Math.floor(k)), f = k - i; return [0, 1].map((n) => sp[i][n] * (1 - f) + sp[i + 1][n] * f); };
+add(turn(sp), mat.green, [0, 0, 0], [0, 0, 0], fan); add(turn([[.325, -.06], [.33, -.09], [.33, -.3]]), mat.steel, [0, 0, 0], [0, 0, 0], fan);
+{ const n = 260, v = [], ix = []; for (let i = 0; i <= n; i++) { const t = .2 + .62 * i / n, [r, z] = rad(t), a = 1.1 + i / n * P * 1.5, w = .34 * Math.sin(P * Math.min(1, .06 + i / n * .94)); for (const d of [-w, w]) v.push(Math.cos(a + d) * (r + .006), Math.sin(a + d) * (r + .006), z + .006); if (i < n) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); add(g, mat.gold, [0, 0, 0], [0, 0, 0], fan); }
+// Core nozzle and cone
+add(turn(smooth([[.82, -1.2], [.78, -1.7], [.64, -2.2], [.52, -2.55]])), mat.hot); add(turn(smooth([[.4, -2.2], [.34, -2.6], [.18, -3.0], [0, -3.2]])), mat.hot);
+// Pylon
+{ const h = new T.Shape(); h.moveTo(.35, 1.0); h.quadraticCurveTo(-.1, 1.42, -.6, 1.62); h.lineTo(-2.9, 1.86); h.lineTo(-3.0, 1.45); h.lineTo(-1.7, .9); h.closePath(); const g = new T.ExtrudeGeometry(h, { depth: .16, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 8, curveSegments: 40 }); g.translate(0, 0, -.08); g.rotateY(-P / 2); add(g, mat.ivory); }
+// Latches, access doors and a strake
+const on = (a, z, o, w) => { const p = outer.reduce((x, y) => Math.abs(y[1] - z) < Math.abs(x[1] - z) ? y : x), h = new T.Group(); h.position.set(Math.cos(a) * p[0], Math.sin(a) * p[0], z); h.rotation.z = a - P / 2; G.add(h); return h; };
+for (const z of [-.3, -.45, -.8, -.98]) for (const a of [-P * .13, P * .07]) add(new RoundedBoxGeometry(.035, .012, .09, 3, .005), mat.gold, [0, .004, 0], [0, 0, 0], on(a, z));
+{ const s = new T.Shape(); s.moveTo(.35, 0); s.quadraticCurveTo(.0, .2, -.4, .22); s.lineTo(-.45, 0); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: .015, bevelEnabled: true, bevelSize: .006, bevelThickness: .006 }); g.rotateY(-P / 2); add(g, mat.gold, [0, -.01, 0], [0, 0, 0], on(P * .2, -.35)); }
+fan.rotation.z = .12; G.rotation.set(.05, -.62, 0);
+const cam = new T.PerspectiveCamera(24, W / H, .1, 60); cam.position.set(0, .15, 9.1); cam.lookAt(.17, .12, 0);
+window.shot = () => shoot(cam); window.ready = true;
+</script>
