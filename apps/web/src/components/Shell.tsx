@@ -1,9 +1,10 @@
-import { ArrowLeft, ArrowRight, CalendarClock, ChartNoAxesColumn, CircleCheck, ClipboardList, FileText, House, LayoutDashboard, ListChecks, LogOut, Menu, Palette, Plane, Search, ShieldCheck, Sparkles, SquareKanban, UserRoundCog, Users, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, ChartNoAxesColumn, CircleCheck, ClipboardList, FileText, House, LayoutDashboard, ListChecks, LogOut, Menu, Palette, Plane, Search, ShieldCheck, Smartphone, Sparkles, SquareKanban, UserRoundCog, Users, Wrench, X, type LucideIcon } from 'lucide-react';
 import { Dialog, DropdownMenu, Popover } from 'radix-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { ROLES } from '@mp/shared';
 import { api, get, queryClient, useGet, useMe, useUrl } from '../lib/api.ts';
+import { phonePlace } from '../lib/framed.ts';
 import { Assistant } from './Assistant.tsx';
 import { TaskPanel } from './TaskPanel.tsx';
 import { Logo, Mark } from './Logo.tsx';
@@ -145,7 +146,7 @@ function GlobalSearch() {
   );
 }
 function Account({ phone }: { phone?: boolean }) {
-  const { user } = useMe(), nav = useNavigate(), [change, setChange] = useState(false);
+  const { user } = useMe(), nav = useNavigate(), loc = useLocation(), [change, setChange] = useState(false);
   if (!user) return null;
   const item = 'flex h-10 phone:h-12 cursor-pointer items-center gap-3 rounded-[7px] px-3 text-sm outline-none data-highlighted:bg-primary-tint';
   return (
@@ -155,6 +156,7 @@ function Account({ phone }: { phone?: boolean }) {
         <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={6} className={`${menu} w-56 p-1.5`}>
           {phone && <DropdownMenu.Label className="mb-1 border-b border-line px-3 pt-1.5 pb-2.5"><span className="block font-medium">{user.name}</span><span className="block text-sm text-muted">{ROLES[user.role]}</span></DropdownMenu.Label>}
           <DropdownMenu.Item className={item} onSelect={() => setChange(true)}><UserRoundCog size={16} strokeWidth={1.7} aria-hidden />Switch user</DropdownMenu.Item>
+          {!phone && <DropdownMenu.Item className={item} onSelect={() => { phonePlace.set(loc.pathname + loc.search); nav('/mobile'); }}><Smartphone size={16} strokeWidth={1.7} aria-hidden />Mobile view</DropdownMenu.Item>}
           <DropdownMenu.Item className={item} onSelect={async () => { await api('DELETE', '/session'); nav('/'); queryClient.clear(); location.assign('/'); }}><LogOut size={16} strokeWidth={1.7} aria-hidden />Sign out</DropdownMenu.Item>
         </DropdownMenu.Content></DropdownMenu.Portal>
       </DropdownMenu.Root>

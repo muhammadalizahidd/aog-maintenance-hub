@@ -25,7 +25,8 @@
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "DENY"
+    # /mobile shows the site inside itself. No other site may frame it.
+    X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "same-origin"
     X-Robots-Tag = "noindex, nofollow"
 

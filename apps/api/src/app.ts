@@ -29,7 +29,7 @@ export async function buildApp(db: DB) {
   const app = Fastify({ logger: false, bodyLimit: 2 * 1024 * 1024 });
   await app.register(cookie, { secret: config.sessionSecret() });
   await app.register(multipart, { limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 1 } });
-  app.addHook('onSend', async (_r, reply) => { reply.header('X-Content-Type-Options', 'nosniff').header('X-Frame-Options', 'DENY').header('Referrer-Policy', 'same-origin'); });
+  app.addHook('onSend', async (_r, reply) => { reply.header('X-Content-Type-Options', 'nosniff').header('X-Frame-Options', 'SAMEORIGIN').header('Referrer-Policy', 'same-origin'); });
 
   app.setErrorHandler((err: any, req, reply) => {
     const send = (status: number, code: string, message: string, extra = {}) => reply.status(status).send({ code, message, ...extra });

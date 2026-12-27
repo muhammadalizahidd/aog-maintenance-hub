@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 import { queryClient } from './lib/api.ts';
+import './lib/framed.ts';
 
 // How much of a phone screen the keyboard covers, so panels can keep their buttons above it.
 const view = window.visualViewport;

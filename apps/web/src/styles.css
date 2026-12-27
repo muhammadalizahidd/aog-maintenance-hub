@@ -172,7 +172,7 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; width: 18
 .safe-top { padding-top: env(safe-area-inset-top); }
 /* The buttons at the foot of a panel: full width on a phone, clear of the home bar. */
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { .foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); } .foot > .btn { flex: 1 1 0; padding-inline: 10px; } }
-.no-bar { scrollbar-width: none; }
+:root[data-framed], :root[data-framed] *, .no-bar { scrollbar-width: none; }
 .no-bar::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
