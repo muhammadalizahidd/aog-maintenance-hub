@@ -18,7 +18,7 @@ export function SignInDialog({ onClose, current, to }: { onClose: () => void; cu
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fade-in fixed inset-0 z-50 bg-frame/60" />
-        <Dialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[min(780px,calc(100vw-24px))] -translate-1/2 flex-col overflow-hidden rounded-lg bg-surface text-ink shadow-float outline-none">
+        <Dialog.Content className="fade-in fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-32px-2*var(--safe-top))] w-[min(780px,calc(100vw-24px))] -translate-1/2 flex-col overflow-hidden rounded-lg bg-surface text-ink shadow-float outline-none">
           <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 max-sm:px-4"><div><Dialog.Title className="serif text-[26px] leading-8">{current ? 'Switch user' : 'Sign in'}</Dialog.Title><Dialog.Description className="text-muted">Choose your name to open the system.</Dialog.Description></div><Dialog.Close className="btn btn-icon -mr-2" aria-label="Close"><X size={18} aria-hidden /></Dialog.Close></div>
           <div className="scroll border-t border-line">
             {error ? <Problem error={error} /> : !data ? <Loading /> : (Object.keys(ROLES) as Role[]).map((r) => { const who = data.filter((u) => u.role === r); return !who.length ? null : (

@@ -1,15 +1,14 @@
-import { ArrowLeft, ArrowRight, CalendarClock, ChartNoAxesColumn, CircleCheck, ClipboardList, FileText, House, LayoutDashboard, ListChecks, LogOut, Menu, Palette, Plane, Search, ShieldCheck, Smartphone, Sparkles, SquareKanban, UserRoundCog, Users, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarClock, ChartNoAxesColumn, CircleCheck, ClipboardList, FileText, House, LayoutDashboard, ListChecks, LogOut, Menu, Palette, Plane, Search, ShieldCheck, Sparkles, SquareKanban, UserRoundCog, Users, Wrench, X, type LucideIcon } from 'lucide-react';
 import { Dialog, DropdownMenu, Popover } from 'radix-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { ROLES } from '@mp/shared';
 import { api, get, queryClient, useGet, useMe, useUrl } from '../lib/api.ts';
-import { phonePlace } from '../lib/framed.ts';
 import { Assistant } from './Assistant.tsx';
 import { TaskPanel } from './TaskPanel.tsx';
 import { Logo, Mark } from './Logo.tsx';
 import { Avatar } from './cells.tsx';
-import { TopBarSlot, usePhone } from './mobile.tsx';
+import { MobileLink, TopBarSlot, usePhone } from './mobile.tsx';
 import { SignInDialog } from './SignInDialog.tsx';
 import { ThemeMenu } from './ThemeMenu.tsx';
 import { Chevron, Drawer, Toaster } from './ui.tsx';
@@ -43,7 +42,7 @@ export function Shell() {
       </aside>
       {phone
         ? <header className="on-dark safe-top sticky top-0 z-30 bg-frame text-white"><div className="flex h-14 items-center px-1.5">{burger}<div ref={setSlot} className="flex min-w-0 flex-1 items-center pl-1.5" /><PhoneSearch /><Account phone /></div></header>
-        : <header className="flex min-w-0 items-center gap-2.5 px-7 max-md:px-4">{burger}<NextForYou /><div className="flex-1" /><GlobalSearch /><button className="btn" aria-pressed={assistant} onClick={() => setAssistant(!assistant)}><Sparkles size={15} className="text-primary" aria-hidden /><span className="max-xl:sr-only">Assistant</span></button><ThemeMenu className="btn w-10 px-0 pointer-coarse:w-11" /><Account /></header>}
+        : <header className="flex min-w-0 items-center gap-2.5 px-7 max-md:px-4">{burger}<NextForYou /><div className="flex-1" /><GlobalSearch /><MobileLink className="btn" /><button className="btn" aria-pressed={assistant} onClick={() => setAssistant(!assistant)}><Sparkles size={15} className="text-primary" aria-hidden /><span className="max-2xl:sr-only">Assistant</span></button><ThemeMenu className="btn w-10 px-0 pointer-coarse:w-11" /><Account /></header>}
       <div className="flex min-h-0 min-w-0"><main id="main" tabIndex={-1} className="min-w-0 flex-1 overflow-auto outline-none phone:overflow-visible"><div key={phone ? loc.pathname : ''} className="contents phone:fade-in phone:block"><Outlet /></div></main>{assistant && <Assistant onClose={() => setAssistant(false)} />}</div>
       {phone && <TabBar />}
       {side && <SideMenu onClose={() => setSide(false)} onAssistant={() => { setSide(false); setAssistant(true); }} />}
@@ -73,7 +72,7 @@ function TabBar() {
   const { user } = useMe(), loc = useLocation(), waiting = useGet<unknown[]>('/me/next').data?.length ?? 0;
   const active = (to: string) => { const [path, want] = to.split('?'); const has = new URLSearchParams(loc.search); return (loc.pathname === path || loc.pathname.startsWith(`${path}/`)) && [...new URLSearchParams(want)].every(([k, v]) => has.get(k) === v); };
   return (
-    <nav aria-label="Shortcuts" className="fixed inset-x-0 bottom-0 z-30 grid h-(--bar) grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Shortcuts" className="fixed inset-x-0 bottom-0 z-30 grid h-(--bar) grid-cols-4 border-t border-line bg-surface pb-[var(--safe-bottom)]">
       {(user?.role === 'technician' ? WORK_TABS : TABS).map((t) => { const on = active(t.to); return (
         <Link key={t.to} to={t.to} aria-current={on ? 'page' : undefined} onClick={() => on && scrollTo({ top: 0 })} className={`flex flex-col items-center justify-center gap-0.5 landscape:flex-row landscape:gap-2 text-xs font-medium ${on ? 'text-primary-dark' : 'text-muted'}`}>
           <span className={`relative grid h-7 w-14 place-items-center rounded-full transition-colors duration-150 ${on ? 'bg-gold text-on-gold' : ''}`}><t.icon size={20} strokeWidth={on ? 2 : 1.7} aria-hidden />{t.to === '/dashboard' && waiting > 0 && <span className="absolute -top-0.5 right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-surface bg-primary px-0.5 text-[11px] leading-none text-on-primary tabular-nums"><span className="sr-only">, waiting for you: </span>{waiting}</span>}</span>{t.label}</Link>); })}
@@ -106,7 +105,7 @@ function NextForYou() {
   return (
     <div className="flex min-w-0 items-center gap-1.5" data-testid="next">
       <span className="label shrink-0 max-xl:sr-only">Next for you</span>
-      <Link to={first.href} className="flex h-10 min-w-0 items-center gap-2 rounded-md bg-primary-tint px-3.5 max-sm:shrink-0 max-sm:px-2.5 text-sm font-medium text-primary-dark transition-colors duration-150 hover:bg-primary hover:text-on-primary"><span className="truncate max-sm:sr-only">{first.label}</span><span className="sm:hidden" aria-hidden>Next</span><span className="shrink-0 font-normal max-lg:hidden">{first.context}</span><ArrowRight size={14} className="shrink-0" aria-hidden /></Link>
+      <Link to={first.href} className="flex h-10 min-w-0 items-center gap-2 rounded-md bg-primary-tint px-3.5 max-sm:shrink-0 max-sm:px-2.5 text-sm font-medium text-primary-dark transition-colors duration-150 hover:bg-primary hover:text-on-primary"><span className="truncate max-sm:sr-only">{first.label}</span><span className="sm:hidden" aria-hidden>Next</span><span className="shrink-0 font-normal max-2xl:hidden">{first.context}</span><ArrowRight size={14} className="shrink-0" aria-hidden /></Link>
       {data.length > 1 && <Popover.Root open={open} onOpenChange={setOpen}><Popover.Trigger className="btn btn-quiet px-2">{data.length - 1} more<Chevron /></Popover.Trigger><Popover.Portal><Popover.Content align="start" sideOffset={4} className={`${menu} max-h-96 w-80 overflow-auto p-1`}>{data.slice(1).map((d) => <Link key={d.href + d.label} to={d.href} onClick={() => setOpen(false)} className="flex items-center justify-between gap-3 rounded px-2.5 py-1.5 text-sm hover:bg-primary-tint"><span>{d.label}</span><span className="shrink-0 text-xs text-muted">{d.context}</span></Link>)}</Popover.Content></Popover.Portal></Popover.Root>}
     </div>
   );
@@ -139,24 +138,23 @@ function GlobalSearch() {
   const go = (href: string) => { setQ(''); setHits(null); nav(href); };
   const move = (e: React.KeyboardEvent, d: number) => { e.preventDefault(); const els = [...box.current!.querySelectorAll<HTMLElement>('input,[data-hit]')]; els[(els.indexOf(document.activeElement as HTMLElement) + d + els.length) % els.length]?.focus(); };
   return (
-    <div ref={box} className="relative w-52 shrink max-md:hidden 2xl:w-72" onKeyDown={(e) => { if (e.key === 'ArrowDown') move(e, 1); if (e.key === 'ArrowUp') move(e, -1); if (e.key === 'Escape') { setQ(''); setHits(null); } }} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHits(null)}>
+    <div ref={box} className="relative w-44 shrink max-md:hidden 2xl:w-72" onKeyDown={(e) => { if (e.key === 'ArrowDown') move(e, 1); if (e.key === 'ArrowUp') move(e, -1); if (e.key === 'Escape') { setQ(''); setHits(null); } }} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHits(null)}>
       <Search size={14} className="absolute top-1/2 left-2.5 -translate-y-1/2 text-muted" aria-hidden /><input type="search" aria-label="Search everything" placeholder="Search" className="input pl-8 text-sm" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && hits?.[0] && go(hits[0].href)} />
       {hits && <div className={`${menu} absolute top-11 right-0 max-h-96 w-96 overflow-auto p-1`}>{hits.map((h) => <button key={h.kind + h.href} data-hit className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-left text-sm hover:bg-primary-tint focus:bg-primary-tint" onClick={() => go(h.href)}><span className="w-20 shrink-0 text-xs text-muted">{h.kind}</span><span className="min-w-0 flex-1 truncate">{h.label}</span><span className="shrink-0 text-xs text-muted">{h.note}</span></button>)}{!hits.length && <p className="p-3 text-sm text-muted">Nothing matches “{q}”.</p>}</div>}
     </div>
   );
 }
 function Account({ phone }: { phone?: boolean }) {
-  const { user } = useMe(), nav = useNavigate(), loc = useLocation(), [change, setChange] = useState(false);
+  const { user } = useMe(), nav = useNavigate(), [change, setChange] = useState(false);
   if (!user) return null;
   const item = 'flex h-10 phone:h-12 cursor-pointer items-center gap-3 rounded-[7px] px-3 text-sm outline-none data-highlighted:bg-primary-tint';
   return (
     <>
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger className={phone ? 'grid size-11 shrink-0 place-items-center rounded-full' : 'flex h-10 items-center gap-2.5 rounded-md px-1.5 text-left transition-colors duration-150 hover:bg-neutral-tint'}><span className={phone ? 'rounded-full ring-1 ring-gold' : 'contents'}><Avatar name={user.name} size={phone ? 'size-8 text-xs' : 'size-9 text-xs'} /></span><span className={phone ? 'sr-only' : ''}><span className="block text-sm leading-[18px] font-medium whitespace-nowrap">{user.name}</span><span className="block text-xs leading-4 whitespace-nowrap text-muted">{ROLES[user.role]}</span></span>{!phone && <Chevron />}</DropdownMenu.Trigger>
+        <DropdownMenu.Trigger className={phone ? 'grid size-11 shrink-0 place-items-center rounded-full' : 'flex h-10 items-center gap-2.5 rounded-md px-1.5 text-left transition-colors duration-150 hover:bg-neutral-tint'}><span className={phone ? 'rounded-full ring-1 ring-gold' : 'contents'}><Avatar name={user.name} size={phone ? 'size-8 text-xs' : 'size-9 text-xs'} /></span><span className={phone ? 'sr-only' : 'max-xl:sr-only'}><span className="block text-sm leading-[18px] font-medium whitespace-nowrap">{user.name}</span><span className="block text-xs leading-4 whitespace-nowrap text-muted">{ROLES[user.role]}</span></span>{!phone && <Chevron />}</DropdownMenu.Trigger>
         <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={6} className={`${menu} w-56 p-1.5`}>
           {phone && <DropdownMenu.Label className="mb-1 border-b border-line px-3 pt-1.5 pb-2.5"><span className="block font-medium">{user.name}</span><span className="block text-sm text-muted">{ROLES[user.role]}</span></DropdownMenu.Label>}
           <DropdownMenu.Item className={item} onSelect={() => setChange(true)}><UserRoundCog size={16} strokeWidth={1.7} aria-hidden />Switch user</DropdownMenu.Item>
-          {!phone && <DropdownMenu.Item className={item} onSelect={() => { phonePlace.set(loc.pathname + loc.search); nav('/mobile'); }}><Smartphone size={16} strokeWidth={1.7} aria-hidden />Mobile view</DropdownMenu.Item>}
           <DropdownMenu.Item className={item} onSelect={async () => { await api('DELETE', '/session'); nav('/'); queryClient.clear(); location.assign('/'); }}><LogOut size={16} strokeWidth={1.7} aria-hidden />Sign out</DropdownMenu.Item>
         </DropdownMenu.Content></DropdownMenu.Portal>
       </DropdownMenu.Root>

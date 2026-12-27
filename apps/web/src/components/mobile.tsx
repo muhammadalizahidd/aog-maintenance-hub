@@ -1,14 +1,21 @@
-import { ArrowLeft, ArrowUpDown, Camera, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Camera, Plus, SlidersHorizontal, Smartphone, X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { createContext, useContext, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useUrl } from '../lib/api.ts';
+import { phonePlace } from '../lib/framed.ts';
 
 /** Phones, upright or on their side. The `phone:` variant in styles.css uses the same rule. */
 const query = matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)');
 const watch = (f: () => void) => { query.addEventListener('change', f); return () => query.removeEventListener('change', f); };
 export const usePhone = () => useSyncExternalStore(watch, () => query.matches);
+
+/** Opens /mobile at the screen now showing. Phones already have that layout, so they never see this. */
+export function MobileLink({ className }: { className: string }) {
+  const { pathname, search } = useLocation();
+  return <Link to="/mobile" className={`${className} phone:hidden!`} onClick={() => phonePlace.set(pathname + search)}><Smartphone size={16} aria-hidden />Mobile view</Link>;
+}
 
 /** On a phone, each screen puts its title in the bar at the top of the window. */
 export const TopBarSlot = createContext<HTMLElement | null>(null);

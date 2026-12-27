@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { EXAMPLE_REVISION, TASK_STATUS, type TaskStatus } from '@mp/shared';
 import { Logo } from '../components/Logo.tsx';
+import { MobileLink } from '../components/mobile.tsx';
 import { SignInDialog } from '../components/SignInDialog.tsx';
 import { ThemeMenu } from '../components/ThemeMenu.tsx';
 import { Badge, FlagBadge, Status } from '../components/ui.tsx';
@@ -16,10 +17,11 @@ export function SignIn() {
   const { pathname, search } = useLocation(), deep = pathname !== '/', [open, setOpen] = useState(deep), signIn = () => setOpen(true);
   return (
     <>
-      <header className="on-dark sticky top-0 z-40 bg-frame text-white">
+      <header className="on-dark safe-top sticky top-0 z-40 bg-frame text-white">
         <div className={`${wide} flex h-[68px] items-center gap-3 md:gap-8`}><a href="#top" className="shrink-0 rounded-md"><Logo /></a>
           <nav aria-label="On this page" className="ml-auto flex gap-7 text-[15px] font-medium max-lg:hidden">{LINKS.map(([h, l]) => <a key={h} href={h} className="rounded underline-offset-4 hover:underline">{l}</a>)}</nav>
           <ThemeMenu className="btn btn-icon text-white! hover:bg-white/10! max-lg:ml-auto lg:-mr-5 max-sm:hidden" />
+          <MobileLink className="btn btn-ghost h-10 px-4 text-base max-lg:text-sm md:-mr-5" />
           <button type="button" className="btn btn-invert h-10 px-4 text-base max-sm:ml-auto max-md:px-3 max-md:text-sm" onClick={signIn}><LogIn size={16} aria-hidden />Sign in</button></div>
       </header>
       <main id="top">

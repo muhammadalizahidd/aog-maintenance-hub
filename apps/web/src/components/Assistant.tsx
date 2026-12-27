@@ -23,7 +23,7 @@ export function Assistant({ onClose }: { onClose: () => void }) {
   }
   return (
     <aside aria-label="Assistant" className="slide-in flex mr-2.5 mb-2.5 w-[372px] shrink-0 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-sheet max-lg:m-0 max-lg:rounded-none max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-30 max-lg:shadow-xl phone:z-40 phone:w-full phone:border-0">
-      <div className="flex items-center gap-2 on-dark safe-top lacquer px-4 py-2 text-white phone:pt-[calc(6px+env(safe-area-inset-top))]"><h2 className="text-md">Assistant</h2><button className="btn btn-icon -mr-2 ml-auto text-white hover:bg-white/10 hover:text-white" aria-label="Close assistant" onClick={onClose}><X size={16} aria-hidden /></button></div>
+      <div className="flex items-center gap-2 on-dark safe-top lacquer px-4 py-2 text-white phone:pt-[calc(6px+var(--safe-top))]"><h2 className="text-md">Assistant</h2><button className="btn btn-icon -mr-2 ml-auto text-white hover:bg-white/10 hover:text-white" aria-label="Close assistant" onClick={onClose}><X size={16} aria-hidden /></button></div>
       <form className="border-b border-line px-4 py-3" onSubmit={(e) => { e.preventDefault(); if (q.trim()) void ask(async () => ({ ...(await post<any>('/assistant/search', { q })), kind: 'search' as const, q })); }}>
         <label htmlFor="ask" className="label mb-1 block">Find an approved procedure</label>
         <div className="flex gap-1.5"><input id="ask" className="input" placeholder="For example, brake disc wear" value={q} onChange={(e) => setQ(e.target.value)} /><button className="btn btn-primary px-2.5" aria-label="Search procedures"><Search size={15} aria-hidden /></button></div>

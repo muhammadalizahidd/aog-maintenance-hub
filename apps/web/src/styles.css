@@ -165,13 +165,16 @@
 /* The clear button in a search box, in our own ink. */
 input[type='search']::-webkit-search-cancel-button { appearance: none; width: 18px; height: 18px; cursor: pointer; background: var(--color-muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain; }
 /* The bar along the bottom of a phone, and the things that sit just above it. */
-:root { --bar: calc(60px + env(safe-area-inset-bottom)); --kb: 0px; }
-@media (max-height: 500px) and (pointer: coarse) { :root { --bar: calc(46px + env(safe-area-inset-bottom)); } }
+/* The space a phone keeps for its own status bar and home bar. The phone on /mobile has both too. */
+:root { --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom); }
+:root[data-framed] { --safe-top: 50px; --safe-bottom: 20px; }
+:root { --bar: calc(60px + var(--safe-bottom)); --kb: 0px; }
+@media (max-height: 500px) and (pointer: coarse) { :root { --bar: calc(46px + var(--safe-bottom)); } }
 .above-bar { bottom: calc(var(--bar) + 14px); }
-.safe-bottom { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: calc(12px + var(--safe-bottom)); }
+.safe-top { padding-top: var(--safe-top); }
 /* The buttons at the foot of a panel: full width on a phone, clear of the home bar. */
-@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { .foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); } .foot > .btn { flex: 1 1 0; padding-inline: 10px; } }
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) { .foot { padding: 10px 16px calc(10px + var(--safe-bottom)); } .foot > .btn { flex: 1 1 0; padding-inline: 10px; } }
 :root[data-framed], :root[data-framed] *, .no-bar { scrollbar-width: none; }
 .no-bar::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; } }

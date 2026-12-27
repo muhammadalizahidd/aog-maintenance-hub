@@ -129,7 +129,7 @@ export function Drawer({ title, description, onClose, children, extra, width = 5
       <Dialog.Portal>
         <Dialog.Overlay className="fade-in fixed inset-0 z-40 bg-frame/45" />
         <Dialog.Content className="slide-in fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-surface shadow-float outline-none md:inset-y-2.5 md:right-2.5 md:rounded-lg phone:inset-y-0 phone:right-0 phone:rounded-none" style={phone ? { bottom: 'var(--kb)' } : { maxWidth: width }} onInteractOutside={(e) => { /* A link in a confirmation must not count as closing the panel. */ if ((e.detail.originalEvent.target as HTMLElement | null)?.closest?.('[data-toasts]')) e.preventDefault(); }} {...(!description && { 'aria-describedby': undefined })}>
-          <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4 phone:items-center phone:gap-1 phone:px-2 phone:pt-[calc(6px+env(safe-area-inset-top))] phone:pb-1.5">
+          <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4 phone:items-center phone:gap-1 phone:px-2 phone:pt-[calc(6px+var(--safe-top))] phone:pb-1.5">
             {phone && <Dialog.Close className="btn btn-icon" aria-label="Close"><ArrowLeft size={20} aria-hidden /></Dialog.Close>}
             <div className="min-w-0 phone:flex-1 phone:py-1"><Dialog.Title className="serif text-md phone:text-[19px] phone:leading-6">{title}</Dialog.Title>{description && <Dialog.Description className="text-sm text-muted">{description}</Dialog.Description>}</div>
             {extra}
